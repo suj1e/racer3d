@@ -1,0 +1,75 @@
+{
+  "url": "https://racer3d.fun/",
+  "chrome": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "startedAt": "2026-12-20T13:24:47.886Z",
+  "ok": true,
+  "checks": {
+    "ready": true,
+    "gdscript_fallback": true,
+    "click_start": true,
+    "manual_drive": {
+      "telemetry_lines": 11,
+      "max_speed_kmh": 137.7
+    },
+    "timing_started": true,
+    "autopilot_toggle": true,
+    "camera_toggle": true,
+    "race_finished": "[racer3d-gd] RACE FINISHED: 3 laps in 83.750s, best lap 27.808s, wall hits 0",
+    "restart_key": true
+  },
+  "shots": [
+    {
+      "file": "/Users/sujie/herdr-worker/racer3d/racer3d/docs/web_checks_live/web_01_menu.png",
+      "bytes": 751536
+    },
+    {
+      "file": "/Users/sujie/herdr-worker/racer3d/racer3d/docs/web_checks_live/web_02_countdown.png",
+      "bytes": 1034665
+    },
+    {
+      "file": "/Users/sujie/herdr-worker/racer3d/racer3d/docs/web_checks_live/web_03_manual_drive.png",
+      "bytes": 993750
+    },
+    {
+      "file": "/Users/sujie/herdr-worker/racer3d/racer3d/docs/web_checks_live/web_04_hoodcam.png",
+      "bytes": 545658
+    },
+    {
+      "file": "/Users/sujie/herdr-worker/racer3d/racer3d/docs/web_checks_live/web_05_lap3.png",
+      "bytes": 933135
+    },
+    {
+      "file": "/Users/sujie/herdr-worker/racer3d/racer3d/docs/web_checks_live/web_06_results.png",
+      "bytes": 798379
+    },
+    {
+      "file": "/Users/sujie/herdr-worker/racer3d/racer3d/docs/web_checks_live/web_07_restart_countdown.png",
+      "bytes": 1033990
+    }
+  ],
+  "errors": [],
+  "netFailures": [],
+  "chrome_pid": 15825,
+  "t_navigate": "   1.98",
+  "t_ready": "  15.87",
+  "backend": "[racer3d-gd] RaceNative (GDScript web fallback) ready | Godot 4.8-stable (official) | circuit 584.79 m, 585 centreline points, 120 physics ticks/s",
+  "godot": "",
+  "page": {
+    "canvas": true,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 720
+    },
+    "inner": [
+      1280,
+      720
+    ],
+    "dpr": 1,
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+  },
+  "t_go": "  23.63",
+  "t_finish": " 108.83",
+  "finishedAt": "2026-12-20T13:26:42.286Z"
+}

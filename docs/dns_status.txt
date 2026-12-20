@@ -1,0 +1,104 @@
+== DNS / Pages / TLS final check 2026-12-20T13:27:39Z ==
+--- @8.8.8.8 A
+185.199.108.153
+185.199.109.153
+185.199.110.153
+185.199.111.153
+--- @8.8.8.8 AAAA
+2606:50c0:8000::153
+2606:50c0:8001::153
+2606:50c0:8002::153
+2606:50c0:8003::153
+--- @8.8.8.8 www CNAME / A
+185.199.108.153
+185.199.109.153
+185.199.110.153
+185.199.111.153
+suj1e.github.io.
+--- @1.1.1.1 A
+185.199.108.153
+185.199.109.153
+185.199.110.153
+185.199.111.153
+--- @1.1.1.1 AAAA
+2606:50c0:8000::153
+2606:50c0:8001::153
+2606:50c0:8002::153
+2606:50c0:8003::153
+--- @1.1.1.1 www CNAME / A
+185.199.108.153
+185.199.109.153
+185.199.110.153
+185.199.111.153
+suj1e.github.io.
+--- NS
+dns16.hichina.com.
+dns15.hichina.com.
+--- whois
+Creation Date: 2026-12-20T12:20:42.755Z
+Registry Expiry Date: 2027-12-20T12:20:42.755Z
+Registrar: Alibaba Cloud Computing Ltd. d/b/a HiChina (www.net.cn)
+Domain Status: addPeriod https://icann.org/epp#addPeriod
+Name Server: dns15.hichina.com
+Name Server: dns16.hichina.com
+--- TLS certificate served for racer3d.fun
+subject=CN=racer3d.fun
+issuer=C=US, O=Let's Encrypt, CN=YR2
+notBefore=Dec 20 12:25:14 2026 GMT
+notAfter=Mar 20 12:25:13 2027 GMT
+X509v3 Subject Alternative Name: 
+    DNS:racer3d.fun, DNS:www.racer3d.fun
+--- https://racer3d.fun/ headers
+HTTP/2 200 
+server: GitHub.com
+content-type: text/html; charset=utf-8
+last-modified: Sun, 20 Dec 2026 12:57:45 GMT
+access-control-allow-origin: *
+etag: "6b27d0c9-1540"
+expires: Sun, 20 Dec 2026 13:09:39 GMT
+cache-control: max-age=600
+--- http://racer3d.fun/ (enforce HTTPS redirect)
+HTTP/1.1 301 Moved Permanently
+Location: https://racer3d.fun/
+--- https://www.racer3d.fun/
+HTTP/2 301 
+location: https://racer3d.fun/
+--- https://suj1e.github.io/racer3d/
+HTTP/2 301 
+location: http://racer3d.fun/
+--- served files (via https://racer3d.fun/)
+/CNAME -> 200 12 bytes
+/index.html -> 200 5440 bytes
+/index.js -> 200 282807 bytes
+/index.pck -> 200 37398340 bytes
+/index.wasm -> 200 32012415 bytes
+--- Pages API
+{
+ "html_url": "https://racer3d.fun/",
+ "build_type": "workflow",
+ "cname": "racer3d.fun",
+ "https_enforced": true,
+ "https_certificate": {
+  "state": "approved",
+  "description": "The certificate has been approved.",
+  "domains": [
+   "racer3d.fun",
+   "www.racer3d.fun"
+  ],
+  "expires_at": "2027-03-20"
+ },
+ "pending_domain_unverified_at": null,
+ "status": null
+}
+--- Pages / Actions runs
+[
+    {
+        "conclusion": "success",
+        "createdAt": "2026-12-20T12:56:53Z",
+        "databaseId": 50628040880,
+        "headSha": "400bace9911b1ee8603c3e8ed396845a9db28561",
+        "status": "completed",
+        "updatedAt": "2026-12-20T12:57:51Z",
+        "url": "https://github.com/suj1e/racer3d/actions/runs/50628040880"
+    }
+]

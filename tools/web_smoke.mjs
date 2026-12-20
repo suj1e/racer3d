@@ -124,6 +124,8 @@ async function main() {
     '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist',
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
     '--disable-backgrounding-occluded-windows', '--autoplay-policy=no-user-gesture-required',
+    // extra flags separated by '|' so values with spaces survive
+    ...(process.env.CHROME_FLAGS || '').split('|').map((f) => f.trim()).filter(Boolean),
     'about:blank',
   ], { stdio: 'ignore' });
   summary.chrome_pid = chrome.pid;

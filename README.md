@@ -8,7 +8,7 @@ A small, complete 3D racing-game prototype built end-to-end with three tools:
 
 You drive a yellow GT3-style car for **3 laps** of the **584.8 m, 8-turn RACER3D Raceway**, with a grandstand, pit lane, timing tower, tyre walls, kerbs, floodlights and hills.
 
-**Play in the browser:** https://racer3d.fun (custom domain, GitHub Pages) · https://suj1e.github.io/racer3d/ (redirects to the custom domain). The Web build runs entirely in WebGL2 and uses a GDScript port of the native simulation — see [Web version](#web-version-github-pages).
+**▶ Play in the browser: https://racer3d.fun** (GitHub Pages, custom domain, HTTPS enforced). `http://` and `www.` redirect to it, and https://suj1e.github.io/racer3d/ redirects to the custom domain. The Web build runs entirely in WebGL2 and uses a GDScript port of the native simulation — see [Web version](#web-version-github-pages).
 
 ![RACER3D hero render](renders/car_hero_front.png)
 
@@ -37,10 +37,11 @@ cd rust && cargo build --release && cd ..                                       
 
 ### Web version (GitHub Pages)
 
-- **URL:** https://racer3d.fun (custom domain `racer3d.fun`, set on the repo's Pages site) · https://suj1e.github.io/racer3d/ (project Pages URL; once a custom domain is set, GitHub redirects it to `racer3d.fun`).
-- **Deployment:** `.github/workflows/pages.yml` runs on every push to `main` (and on manual dispatch): installs Godot 4.8 + Web export templates on the runner, runs `--import`, exports the **Web** preset (`export_presets.cfg`, single-threaded, `gl_compatibility` renderer override for web), copies `CNAME` (`racer3d.fun`) into the artifact and deploys with `actions/deploy-pages`. The Pages site is configured as **Source: GitHub Actions** (`build_type=workflow`); the workflow needs no Rust build.
+- **URL:** **https://racer3d.fun** (live; Pages custom domain `racer3d.fun`, HTTPS enforced). `http://racer3d.fun` and `https://www.racer3d.fun` 301 → `https://racer3d.fun`; https://suj1e.github.io/racer3d/ 301 → `racer3d.fun`. TLS: Let's Encrypt certificate `CN=racer3d.fun` (SAN `racer3d.fun`, `www.racer3d.fun`), valid 2026-12-20 → 2027-03-20, auto-renewed by GitHub Pages.
+- **Deployment:** `.github/workflows/pages.yml` runs on every push to `main` (and on manual dispatch): installs Godot 4.8 + Web export templates on the runner (templates cached), runs `--import`, exports the **Web** preset (`export_presets.cfg`, single-threaded, `gl_compatibility` renderer override for web), copies `CNAME` (`racer3d.fun`) into the artifact and deploys with `actions/deploy-pages`. The Pages site is configured as **Source: GitHub Actions** (`build_type=workflow`); the workflow needs no Rust build (first deploy: run 50628040880, 58 s, success). Final DNS/TLS/Pages evidence is archived in `docs/dns_status.txt`.
 - **Browser runtime:** `RaceNative` (gdext dylib) cannot load in a browser. godot-rust 0.5.6 only offers an experimental `experimental-wasm-nothreads` feature and would need an Emscripten toolchain, so the Web build uses **`scripts/race_native_gd.gd`** — a line-for-line GDScript port of `rust/src/lib.rs` (same engine/brake/grip model, barrier collision, lap timing, autopilot, signals and getters, sharing the generated `scripts/track_data.gd`). `scripts/main.gd` picks Rust whenever `ClassDB.class_exists("RaceNative")` is true (desktop), otherwise the GDScript node. **Desktop still runs the Rust dylib.**
-- **Parity:** `test_controls.gd -- --gd` and `test_race.gd -- --gd` produce identical numbers to the Rust runs (133.4 km/h, handbrake 3.33 vs 1.52 m/s, wall 14.3 m/s → 73.2 → 90.4 km/h; race 84.075 s, best 27.808 s, steps 10,244). In-browser telemetry runs in real time.
+- **Parity:** `test_controls.gd -- --gd` and `test_race.gd -- --gd` produce identical numbers to the Rust runs (133.4 km/h, handbrake 3.33 vs 1.52 m/s, wall 14.3 m/s → 73.2 → 90.4 km/h; race 84.075 s, best 27.808 s, steps 10,244). In-browser telemetry runs in real time (1 s of sim per 1 s wall clock).
+- **Live verification:** headless Chrome played the deployed https://racer3d.fun end-to-end: menu → click START RACE → countdown → hold `W` 4 s (137.7 km/h manual) → `P` autopilot → `C` hood camera → 3 laps in 83.750 s (best 27.808 s, 0 wall hits) → results → `R` restart, with **0 JS errors / 0 failed requests**. Artifacts: `docs/web_checks_live/` (7 screenshots, `web_console.log`, `web_summary.json`). Same test against a local export: `docs/web_checks/`.
 - **Cost:** first load fetches `index.wasm` (~32 MB) + `index.pck` (~37 MB); no SharedArrayBuffer / COOP-COEP headers required (single-threaded).
 - **Local Web export + browser test:**
 
@@ -52,7 +53,7 @@ cd rust && cargo build --release && cd ..                                       
 
   `tools/web_smoke.mjs` drives headless Chrome over CDP: load → screenshot menu → click START RACE → countdown → hold `W` (manual driving, verifies speed > 60 km/h) → `P` autopilot → `C` hood camera → 3 laps → results → `R` restart, collecting console errors. Results: `docs/web_checks/web_summary.json` (`ok: true`, `errors: 0`), transcript `docs/web_checks/web_console.log`, 7 screenshots.
 
-- **Custom domain DNS (must be configured at the registrar — not yet done):** `racer3d.fun` is registered at Alibaba Cloud / HiChina (`dns15.hichina.com`, `dns16.hichina.com`); at the time of writing the registry shows `clientHold` + `addPeriod` and the zone has no A/AAAA records, so the domain does not resolve. Configure in the HiChina DNS console (and complete any real-name / email verification that is holding the domain):
+- **Custom domain DNS (configured and live):** `racer3d.fun` is registered at Alibaba Cloud / HiChina (`dns15.hichina.com`, `dns16.hichina.com`). The records below are now in place and resolve from 8.8.8.8, 1.1.1.1 and Cloudflare DoH; `https://racer3d.fun` returns HTTP 200 with a valid Let's Encrypt certificate. For reference, the required records are:
 
   | Type | Host | Value |
   | --- | --- | --- |
@@ -60,7 +61,7 @@ cd rust && cargo build --release && cd ..                                       
   | AAAA | `@` | `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153` |
   | CNAME (optional) | `www` | `suj1e.github.io` |
 
-  Once DNS resolves, GitHub Pages issues the TLS certificate automatically (then "Enforce HTTPS" / `https_enforced=true` can be enabled in Pages settings). `CNAME` in the repo root and the Pages custom-domain field are already set to `racer3d.fun`.
+  Note the AAAA targets use four different /64 prefixes (`8000`, `8001`, `8002`, `8003`), not sequential host suffixes in `8000::`. After DNS was live, re-saving the custom domain via the Pages API (`cname` cleared then set again) triggered GitHub's Let's Encrypt authorization; the certificate was approved within ~1 minute and "Enforce HTTPS" (`https_enforced=true`) was enabled. `CNAME` in the repo root and the Pages custom-domain field are set to `racer3d.fun`.
 
 ### Controls
 
@@ -239,7 +240,9 @@ Environment used: macOS arm64, Godot `4.8.stable.official.6b1d9928d`, Blender `5
 | One-command re-check | `./scripts/verify.sh` | rebuilds dylib, re-imports, runs both tests, greps `RESULT ok=true` | — |
 | GDScript fallback parity (Web backend) | `Godot --headless --path . --script scripts/test_controls.gd -- --gd` / `test_race.gd -- --gd` (or `./scripts/verify.sh --with-gd`) | **ok=true**, byte-identical metrics to the Rust runs (84.075 s / 27.808 s / 10,244 steps; 133.4 km/h; 3.33 vs 1.52 m/s; 73.2 → 90.4 km/h) | `docs/test_race_gd.log`, `docs/test_controls_gd.log` |
 | Web build in real browser (local, headless Chrome + CDP) | `node tools/web_smoke.mjs http://127.0.0.1:8123/ docs/web_checks` | **ok: true**, 0 JS errors, 0 failed requests; menu → click START → countdown → hold `W` manual 137.5 km/h → `P` autopilot 3 laps in 83.775 s (best 27.808 s, 0 wall hits) → `C` hood cam → results 1:23.767 → `R` restart; 7 screenshots | `docs/web_checks/` |
-| GitHub Pages deploy | push to `main` → Actions "Deploy Web build to GitHub Pages" | see below / `docs/REPORT.md` | — |
+| GitHub Pages deploy | push to `main` → Actions "Deploy Web build to GitHub Pages" | run 50628040880: **success** (build + deploy, 58 s); live files at https://racer3d.fun: index.html 200, index.js 200, index.pck 200 (37,398,340 B), index.wasm 200 (32,012,415 B), CNAME 200 (`racer3d.fun`) | `docs/dns_status.txt` |
+| Live browser play-through on **https://racer3d.fun** | `node tools/web_smoke.mjs https://racer3d.fun/ docs/web_checks_live` | **ok: true**, 0 JS errors, 0 failed requests; manual `W` 137.7 km/h; autopilot 3 laps 83.750 s, best 27.808 s; `R` restart; 7 screenshots | `docs/web_checks_live/` |
+| DNS / TLS | `dig` A/AAAA/NS/www, `openssl s_client`, `curl -I` | A = 185.199.108–111.153; AAAA = 2606:50c0:800{0,1,2,3}::153; www CNAME → suj1e.github.io; cert `CN=racer3d.fun` (Let's Encrypt, SAN +www, until 2027-03-20); http & www 301 → https; `https_enforced=true` | `docs/dns_status.txt` |
 
 Screenshot-run timeline confirming correct order now: `[main] GO` → 02 screenshot (0 km/h, N, lap 0) → `START/FINISH crossed at speed 50.6 km/h -> lap 1/3 timing started` → later shots.
 
