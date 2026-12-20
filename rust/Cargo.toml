@@ -1,0 +1,17 @@
+[package]
+name = "racer3d_native"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[lib]
+name = "racer3d_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+godot = { version = "0.5.6", features = ["api-4-7"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = "symbols"

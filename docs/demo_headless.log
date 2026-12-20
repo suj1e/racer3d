@@ -1,0 +1,24 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards balanced)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[main] track loaded: 1 mesh instance(s), 1 children
+[main] car loaded: body=true wheels=4
+[racer3d-native] RaceNative ready | gdext 0.5.6 (API 4.7) on Godot 4.8-stable (official) | circuit 584.79 m, 585 centreline points, 120 native physics ticks/s
+[racer3d-native] reset_race: laps=3 grid_s=575.79m lateral=-2.50m yaw=0.000rad autopilot=false
+[main] native node: racer3d_native 0.1.0 | gdext godot 0.5.6 | godot 4.8-stable (official)
+[main] Racer3D ready | state=menu | laps=3 | demo=true | shots=
+[racer3d-native] reset_race: laps=3 grid_s=575.79m lateral=-2.50m yaw=0.000rad autopilot=false
+[racer3d-native] autopilot=true
+[main] start_race: laps=3 autopilot=true
+[racer3d-native][telemetry] t=0.00s lap=0/3 s=575.8m lat=-2.50m v=0.0km/h rpm=1100 gear=0 slip=0.0 steps=121
+[racer3d-native][telemetry] t=0.00s lap=0/3 s=575.8m lat=-2.50m v=0.0km/h rpm=1100 gear=0 slip=0.0 steps=241
+[racer3d-native][telemetry] t=0.00s lap=0/3 s=575.8m lat=-2.50m v=0.0km/h rpm=1100 gear=0 slip=0.0 steps=361
+[main] GO
+[racer3d-native][telemetry] t=0.00s lap=0/3 s=578.2m lat=-2.42m v=26.2km/h rpm=5948 gear=1 slip=0.2 steps=481
+[racer3d-native] START/FINISH crossed at speed 50.6 km/h -> lap 1/3 timing started
+[main] signal race_started
+[racer3d-native][telemetry] t=0.38s lap=1/3 s=6.0m lat=-0.32m v=65.2km/h rpm=5103 gear=2 slip=0.3 steps=601
+[racer3d-native][telemetry] t=1.38s lap=1/3 s=29.2m lat=+0.78m v=100.4km/h rpm=4836 gear=3 slip=0.3 steps=721
+[racer3d-native][telemetry] t=2.38s lap=1/3 s=60.9m lat=-0.46m v=126.1km/h rpm=7532 gear=3 slip=0.3 steps=841
+[racer3d-native][telemetry] t=3.38s lap=1/3 s=95.4m lat=+0.12m v=113.7km/h rpm=5879 gear=3 slip=0.1 steps=961
+[racer3d-native][telemetry] t=4.38s lap=1/3 s=122.8m lat=+0.20m v=83.6km/h rpm=6850 gear=2 slip=0.5 steps=1081

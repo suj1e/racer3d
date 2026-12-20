@@ -1,0 +1,12 @@
+[configuration]
+entry_symbol = "gdext_rust_init"
+compatibility_minimum = "4.2"
+reloadable = true
+
+[libraries]
+macos.debug = "res://rust/target/release/libracer3d_native.dylib"
+macos.release = "res://rust/target/release/libracer3d_native.dylib"
+windows.debug.x86_64 = "res://rust/target/debug/racer3d_native.dll"
+windows.release.x86_64 = "res://rust/target/release/racer3d_native.dll"
+linux.debug.x86_64 = "res://rust/target/debug/libracer3d_native.so"
+linux.release.x86_64 = "res://rust/target/release/libracer3d_native.so"

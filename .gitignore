@@ -1,0 +1,25 @@
+# Godot 4 caches / imported binaries
+.godot/
+# Rust build artifacts (rebuild with `cd rust && cargo build --release`)
+rust/target/
+*.dylib
+*.so
+*.dll
+*.dSYM/
+# Textures Godot extracts next to the GLBs on first import
+assets/models/*_albedo.png
+assets/models/*_normal.png
+assets/models/*_rough.png
+assets/models/*_decal.png
+assets/models/*_albedo.png.import
+assets/models/*_normal.png.import
+assets/models/*_rough.png.import
+assets/models/*_decal.png.import
+# Blender scratch output
+blender/_tmp_text/
+blender/__pycache__/
+*.blend1
+# OS / editor
+.DS_Store
+*.log
+!docs/*.log
