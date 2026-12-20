@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=RACER3D
+GenericName=GT Sprint Racing
+Comment=RACER3D GT Sprint - 3D racing prototype (Godot + Rust gdext)
+Exec=RACER3D.x86_64 %U
+Icon=racer3d
+Terminal=false
+Categories=Game;RacingGame;
+StartupNotify=false

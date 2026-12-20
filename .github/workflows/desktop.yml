@@ -1,0 +1,585 @@
+name: Desktop installers (macOS / Windows / Linux)
+
+# Builds native desktop packages for RACER3D on version tags v0.1.* (and on
+# manual dispatch for test builds). Creates a GitHub Release only for tag
+# pushes (or when workflow_dispatch is run with make_release=true).
+#
+# Version rule: 0.1.x, single source = repository-root VERSION file.
+#   bump:  python3 tools/sync_version.py --set 0.1.1
+#          git commit -am "Release v0.1.1" && git tag v0.1.1 && git push --follow-tags
+
+on:
+  push:
+    tags:
+      - 'v0.1.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build (0.1.x). Leave empty to use the VERSION file.'
+        required: false
+        default: ''
+      make_release:
+        description: 'Also publish a GitHub Release for v<version> (tag pushes always publish)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: '4.8'
+
+jobs:
+  meta:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      tag: ${{ steps.v.outputs.tag }}
+      release: ${{ steps.v.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve 0.1.x version
+        id: v
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_RELEASE: ${{ inputs.make_release }}
+        run: |
+          set -euo pipefail
+          FILE_VER="$(tr -d '[:space:]' < VERSION)"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            TAG_VER="${GITHUB_REF_NAME#v}"
+            if [ "$TAG_VER" != "$FILE_VER" ]; then
+              echo "::error::Tag ${GITHUB_REF_NAME} does not match VERSION (${FILE_VER}). Run: python3 tools/sync_version.py --set ${TAG_VER}, commit, then tag/push."
+              exit 1
+            fi
+            VER="$FILE_VER"
+            python3 tools/sync_version.py --check
+            REL=true
+          else
+            VER="${INPUT_VERSION:-$FILE_VER}"
+            if ! printf '%s' "$VER" | grep -Eq '^0\.1\.[0-9]+$'; then
+              echo "::error::version '${VER}' must match 0.1.x (e.g. 0.1.0, 0.1.1)"
+              exit 1
+            fi
+            REL="${INPUT_RELEASE:-false}"
+            if [ "$VER" != "$FILE_VER" ]; then
+              if [ "$REL" = "true" ]; then
+                echo "::error::A dispatch release must use the VERSION file version (${FILE_VER}); bump VERSION + commit + push first so the tag matches."
+                exit 1
+              fi
+              echo "::warning::Dispatch test build ${VER} differs from VERSION (${FILE_VER}); build-only (no release/tag)."
+            else
+              python3 tools/sync_version.py --check
+            fi
+          fi
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VER" >> "$GITHUB_OUTPUT"
+          echo "release=$REL" >> "$GITHUB_OUTPUT"
+          echo "Resolved version=$VER tag=v$VER make_release=$REL"
+
+  macos:
+    name: macOS (universal .dmg)
+    needs: meta
+    runs-on: macos-latest
+    env:
+      VER: ${{ needs.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync version into project files
+        shell: bash
+        run: python3 tools/sync_version.py --version "$VER"
+
+      - name: Cache Godot macOS export templates
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Application Support/Godot/export_templates/4.8.stable
+          key: godot-export-templates-${{ env.GODOT_VERSION }}-macos-v1
+
+      - name: Install Godot ${{ env.GODOT_VERSION }} + macOS template
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot/godot.zip" "$BASE/Godot_v${GODOT_VERSION}-stable_macos.universal.zip"
+          unzip -q -o "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          GODOT="$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot"
+          chmod +x "$GODOT"
+          echo "GODOT_BIN=$GODOT" >> "$GITHUB_ENV"
+          "$GODOT" --version
+          TPL="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$TPL"
+          if [ ! -f "$TPL/macos.zip" ]; then
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot/templates.tpz" "$BASE/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+            unzip -q -j -o "$RUNNER_TEMP/godot/templates.tpz" 'templates/macos.zip' 'templates/version.txt' -d "$TPL"
+            rm -f "$RUNNER_TEMP/godot/templates.tpz"
+          fi
+          ls -la "$TPL"
+
+      - name: Cache Rust build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/target
+          key: rust-macos-universal-${{ hashFiles('rust/Cargo.lock') }}-v1
+
+      - name: Build universal Rust dylib (arm64 + x86_64)
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+          (cd rust && cargo build --release --locked --target aarch64-apple-darwin && cargo build --release --locked --target x86_64-apple-darwin)
+          mkdir -p rust/target/release
+          lipo -create -output rust/target/release/libracer3d_native.dylib \
+            rust/target/aarch64-apple-darwin/release/libracer3d_native.dylib \
+            rust/target/x86_64-apple-darwin/release/libracer3d_native.dylib
+          lipo -info rust/target/release/libracer3d_native.dylib
+          ls -la rust/target/release/libracer3d_native.dylib
+
+      - name: Import + export macOS .app
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path . --import >/dev/null 2>&1 || true
+          rm -rf build/macos dist
+          mkdir -p build/macos dist
+          touch build/.gdignore
+          "$GODOT_BIN" --headless --path . --export-release "macOS" build/macos/RACER3D.app > "$RUNNER_TEMP/export_macos.log" 2>&1 || { tail -40 "$RUNNER_TEMP/export_macos.log"; exit 1; }
+          tail -6 "$RUNNER_TEMP/export_macos.log" || true
+          ls -la build/macos
+          test -d build/macos/RACER3D.app
+          echo "--- bundled gdextension dylib(s):"
+          find build/macos/RACER3D.app -name '*racer3d_native*' -exec ls -la {} \;
+          test -n "$(find build/macos/RACER3D.app -name '*racer3d_native*' -print -quit)"
+          echo "--- Info.plist versions:"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build/macos/RACER3D.app/Contents/Info.plist
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' build/macos/RACER3D.app/Contents/Info.plist
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build/macos/RACER3D.app/Contents/Info.plist)" = "$VER"
+          # Ad-hoc sign (no Apple Developer ID available for this project).
+          codesign --force --deep --sign - build/macos/RACER3D.app
+          codesign --verify --deep --strict --verbose=2 build/macos/RACER3D.app 2>&1 | tail -4
+
+      - name: Smoke test exported .app (headless, native gdext loaded from bundle)
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_BIN="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' build/macos/RACER3D.app/Contents/Info.plist)"
+          BIN="$(pwd)/build/macos/RACER3D.app/Contents/MacOS/$APP_BIN"
+          echo "bundle executable: $BIN"
+          ls -la "$(dirname "$BIN")"
+          "$BIN" --headless --quit-after 1600 --audio-driver Dummy -- --demo > "$RUNNER_TEMP/smoke_macos.log" 2>&1 || true
+          grep -E 'RaceNative ready|\[main\] (GO|Racer3D ready|native node)|START/FINISH|signal race_started' "$RUNNER_TEMP/smoke_macos.log" | head -10
+          grep -q 'RaceNative ready | gdext 0.5.6' "$RUNNER_TEMP/smoke_macos.log"
+          grep -q '\[main\] GO' "$RUNNER_TEMP/smoke_macos.log"
+          grep -q 'START/FINISH crossed' "$RUNNER_TEMP/smoke_macos.log"
+          grep -q 'signal race_started' "$RUNNER_TEMP/smoke_macos.log"
+
+      - name: Create and verify DMG
+        shell: bash
+        run: |
+          set -euo pipefail
+          DMG="dist/RACER3D-${VER}-macos-universal.dmg"
+          # Stage OUTSIDE the project tree: a symlink to /Applications inside
+          # the repo would make Godot scan the whole system Applications folder.
+          STAGE="$RUNNER_TEMP/racer3d_dmg_stage"
+          rm -rf "$STAGE"; mkdir -p "$STAGE"
+          cp -R build/macos/RACER3D.app "$STAGE/"
+          ln -s /Applications "$STAGE/Applications"
+          hdiutil create -volname "RACER3D ${VER}" -srcfolder "$STAGE" -ov -format UDZO "$DMG"
+          MNT="$RUNNER_TEMP/racer3d_dmg"
+          rm -rf "$MNT"; mkdir -p "$MNT"
+          hdiutil attach -nobrowse -readonly -mountpoint "$MNT" "$DMG" >/dev/null
+          test -d "$MNT/RACER3D.app"
+          test -L "$MNT/Applications"
+          test "$(readlink "$MNT/Applications")" = "/Applications"
+          ls -la "$MNT"
+          hdiutil detach "$MNT" >/dev/null
+          (cd dist && shasum -a 256 "$(basename "$DMG")" > "$(basename "$DMG").sha256" && cat "$(basename "$DMG").sha256")
+          ls -la dist
+          file "$DMG"
+          du -h "$DMG"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RACER3D-${{ env.VER }}-macos
+          path: dist/*
+          retention-days: 14
+          if-no-files-found: error
+
+  windows:
+    name: Windows x64 (Inno Setup installer)
+    needs: meta
+    runs-on: windows-latest
+    env:
+      VER: ${{ needs.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync version into project files
+        shell: bash
+        run: python tools/sync_version.py --version "$VER"
+
+      - name: Cache Godot Windows export templates
+        uses: actions/cache@v4
+        with:
+          path: ~\AppData\Roaming\Godot\export_templates\4.8.stable
+          key: godot-export-templates-${{ env.GODOT_VERSION }}-windows-v1
+
+      - name: Install Godot ${{ env.GODOT_VERSION }} + Windows templates
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ver = $env:GODOT_VERSION
+          $base = "https://github.com/godotengine/godot-builds/releases/download/$ver-stable"
+          $gd = "$env:RUNNER_TEMP\godot"
+          New-Item -ItemType Directory -Force -Path $gd | Out-Null
+          curl.exe -fsSL --retry 3 -o "$gd\godot.zip" "$base/Godot_v$ver-stable_win64.exe.zip"
+          if ($LASTEXITCODE -ne 0) { throw "godot download failed" }
+          Expand-Archive -Force -Path "$gd\godot.zip" -DestinationPath $gd
+          $godot = Get-ChildItem $gd -Filter 'Godot_v*_win64_console.exe' | Select-Object -First 1
+          if (-not $godot) { throw "Godot exe not found in zip" }
+          "GODOT_BIN=$($godot.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          & $godot.FullName --version
+          $tpl = "$env:APPDATA\Godot\export_templates\$ver.stable"
+          New-Item -ItemType Directory -Force -Path $tpl | Out-Null
+          if (-not (Test-Path "$tpl\windows_release_x86_64.exe")) {
+            curl.exe -fsSL --retry 3 -o "$gd\templates.tpz" "$base/Godot_v$ver-stable_export_templates.tpz"
+            if ($LASTEXITCODE -ne 0) { throw "templates download failed" }
+            & 'C:\Program Files\7-Zip\7z.exe' x -y "-o$gd\tpl" "$gd\templates.tpz" 'templates/windows_*' 'templates/version.txt' | Out-Null
+            Copy-Item "$gd\tpl\templates\*" $tpl -Force
+            Remove-Item -Recurse -Force "$gd\tpl"
+            Remove-Item -Force "$gd\templates.tpz"
+          }
+          Get-ChildItem $tpl | Select-Object Name, Length | Format-Table
+
+      - name: Cache Rust build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/target
+          key: rust-windows-${{ hashFiles('rust/Cargo.lock') }}-v1
+
+      - name: Build Rust dll (x86_64-pc-windows-msvc)
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd rust && cargo build --release --locked)
+          ls -la rust/target/release/racer3d_native.dll
+
+      - name: Import + export Windows build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:GODOT_BIN --headless --path . --import *> "$env:RUNNER_TEMP\import_win.log"
+          New-Item -ItemType Directory -Force -Path build\windows, dist | Out-Null
+          New-Item -ItemType File -Force -Path build\.gdignore | Out-Null
+          & $env:GODOT_BIN --headless --path . --export-release 'Windows Desktop' 'build\windows\RACER3D.exe' *> "$env:RUNNER_TEMP\export_win.log"
+          $code = $LASTEXITCODE
+          Get-Content "$env:RUNNER_TEMP\export_win.log" -Tail 8
+          if ($code -ne 0) { throw "Windows export failed ($code)" }
+          Get-ChildItem build\windows | Format-Table Name, Length
+          foreach ($f in 'RACER3D.exe', 'racer3d_native.dll') {
+            if (-not (Test-Path "build\windows\$f")) { throw "missing build\windows\$f" }
+          }
+          $vi = (Get-Item 'build\windows\RACER3D.exe').VersionInfo
+          Write-Host "exe FileVersion=$($vi.FileVersion) ProductVersion=$($vi.ProductVersion)"
+          if ($vi.FileVersion -notlike "$env:VER*") { throw "unexpected exe FileVersion $($vi.FileVersion)" }
+
+      - name: Smoke test exported exe (headless, native gdext)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = 'build\windows\RACER3D.console.exe'
+          if (-not (Test-Path $exe)) { $exe = 'build\windows\RACER3D.exe' }
+          Write-Host "running $exe"
+          $log = "$env:RUNNER_TEMP\smoke_win.log"
+          $err = "$env:RUNNER_TEMP\smoke_win.err"
+          $p = Start-Process -FilePath (Resolve-Path $exe) -ArgumentList '--headless', '--quit-after', '1600', '--audio-driver', 'Dummy', '--', '--demo' -RedirectStandardOutput $log -RedirectStandardError $err -PassThru -NoNewWindow
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "Windows smoke test timed out" }
+          $txt = ''
+          if (Test-Path $log) { $txt += (Get-Content $log -Raw) }
+          if (Test-Path $err) { $txt += "`n" + (Get-Content $err -Raw) }
+          $txt -split "`r?`n" | Select-String -Pattern 'RaceNative ready|\[main\] (GO|Racer3D ready|native node)|START/FINISH|signal race_started' | Select-Object -First 10 | ForEach-Object { Write-Host $_.Line }
+          foreach ($pat in 'RaceNative ready \| gdext 0\.5\.6', '\[main\] GO', 'START/FINISH crossed') {
+            if ($txt -notmatch $pat) { Write-Host $txt; throw "Windows smoke missing: $pat" }
+          }
+
+      - name: Build Inno Setup installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $iscc = @('C:\Program Files (x86)\Inno Setup 6\ISCC.exe', 'C:\Program Files\Inno Setup 6\ISCC.exe') | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            choco install innosetup -y --no-progress
+            $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          }
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found" }
+          Copy-Item LICENSE build\windows\license.txt -Force
+          & $iscc "/DMyAppVersion=$env:VER" "/DSourceDir=$(Resolve-Path build\windows)" "/DOutputDir=$(Join-Path (Get-Location) 'dist')" packaging\windows\RACER3D.iss | Out-Host
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
+          $setup = "dist\RACER3D-$env:VER-windows-x64-setup.exe"
+          if (-not (Test-Path $setup)) { throw "missing $setup" }
+          Get-Item $setup | Format-List Name, Length
+
+      - name: Verify installer (silent install -> smoke -> uninstall)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = (Resolve-Path "dist\RACER3D-$env:VER-windows-x64-setup.exe").Path
+          $dir = "$env:RUNNER_TEMP\RACER3D_installed"
+          $p = Start-Process -FilePath $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/NOICONS', "/DIR=$dir" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "installer exit code $($p.ExitCode)" }
+          Get-ChildItem $dir | Format-Table Name, Length
+          foreach ($f in 'RACER3D.exe', 'racer3d_native.dll') {
+            if (-not (Test-Path "$dir\$f")) { throw "installed missing $f" }
+          }
+          $exe = "$dir\RACER3D.console.exe"
+          if (-not (Test-Path $exe)) { $exe = "$dir\RACER3D.exe" }
+          $log = "$env:RUNNER_TEMP\smoke_installed.log"
+          $err = "$env:RUNNER_TEMP\smoke_installed.err"
+          $q = Start-Process -FilePath $exe -ArgumentList '--headless', '--quit-after', '1600', '--audio-driver', 'Dummy', '--', '--demo' -RedirectStandardOutput $log -RedirectStandardError $err -PassThru -NoNewWindow
+          if (-not $q.WaitForExit(120000)) { $q.Kill(); throw "installed app smoke timed out" }
+          $txt = ''
+          if (Test-Path $log) { $txt += (Get-Content $log -Raw) }
+          if (Test-Path $err) { $txt += "`n" + (Get-Content $err -Raw) }
+          $txt -split "`r?`n" | Select-String -Pattern 'RaceNative ready|\[main\] GO|START/FINISH' | Select-Object -First 6 | ForEach-Object { Write-Host $_.Line }
+          foreach ($pat in 'RaceNative ready \| gdext 0\.5\.6', '\[main\] GO', 'START/FINISH crossed') {
+            if ($txt -notmatch $pat) { Write-Host $txt; throw "installed app smoke missing: $pat" }
+          }
+          if (Test-Path "$dir\unins000.exe") {
+            Start-Process -FilePath "$dir\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+            Write-Host "uninstalled cleanly"
+          }
+
+      - name: Checksums + artifact
+        shell: pwsh
+        run: |
+          $f = "RACER3D-$env:VER-windows-x64-setup.exe"
+          $h = (Get-FileHash "dist\$f" -Algorithm SHA256).Hash.ToLower()
+          "$h  $f" | Set-Content "dist\$f.sha256" -Encoding ascii
+          Get-Content "dist\$f.sha256"
+          Get-ChildItem dist | Format-Table Name, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RACER3D-${{ env.VER }}-windows
+          path: dist/*
+          retention-days: 14
+          if-no-files-found: error
+
+  linux:
+    name: Linux x86_64 (.AppImage)
+    needs: meta
+    runs-on: ubuntu-latest
+    env:
+      VER: ${{ needs.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync version into project files
+        shell: bash
+        run: python3 tools/sync_version.py --version "$VER"
+
+      - name: Install packaging tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq librsvg2-bin unzip file >/dev/null
+          rsvg-convert --version
+          unzip -v | head -1
+
+      - name: Cache Godot Linux export templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/4.8.stable
+          key: godot-export-templates-${{ env.GODOT_VERSION }}-linux-v1
+
+      - name: Install Godot ${{ env.GODOT_VERSION }} + Linux templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot/godot.zip" "$BASE/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q -o "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" --version
+          TPL="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$TPL"
+          if [ ! -f "$TPL/linux_release.x86_64" ]; then
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot/templates.tpz" "$BASE/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+            unzip -q -j -o "$RUNNER_TEMP/godot/templates.tpz" 'templates/linux_*' 'templates/version.txt' -d "$TPL"
+            rm -f "$RUNNER_TEMP/godot/templates.tpz"
+          fi
+          ls -la "$TPL"
+
+      - name: Cache Rust build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rust/target
+          key: rust-linux-x64-${{ hashFiles('rust/Cargo.lock') }}-v1
+
+      - name: Build Rust .so (x86_64-unknown-linux-gnu)
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd rust && cargo build --release --locked)
+          ls -la rust/target/release/libracer3d_native.so
+
+      - name: Import + export Linux build
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path . --import >/dev/null 2>&1 || true
+          rm -rf build/linux dist
+          mkdir -p build/linux dist
+          touch build/.gdignore
+          "$GODOT_BIN" --headless --path . --export-release "Linux" build/linux/RACER3D.x86_64 > "$RUNNER_TEMP/export_linux.log" 2>&1 || { tail -40 "$RUNNER_TEMP/export_linux.log"; exit 1; }
+          tail -6 "$RUNNER_TEMP/export_linux.log" || true
+          ls -la build/linux
+          test -f build/linux/RACER3D.x86_64
+          test -f build/linux/libracer3d_native.so
+          chmod +x build/linux/RACER3D.x86_64
+          file build/linux/RACER3D.x86_64
+
+      - name: Build AppImage
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/RACER3D.AppDir"
+          rm -rf "$APP"; mkdir -p "$APP"
+          cp build/linux/RACER3D.x86_64 "$APP/"
+          cp build/linux/libracer3d_native.so "$APP/"
+          if [ -f build/linux/RACER3D.pck ]; then cp build/linux/RACER3D.pck "$APP/"; fi
+          cp packaging/linux/AppRun "$APP/AppRun"; chmod +x "$APP/AppRun"
+          rsvg-convert -w 256 -h 256 icon.svg -o "$APP/racer3d.png"
+          cp "$APP/racer3d.png" "$APP/.DirIcon"
+          cp packaging/linux/racer3d.desktop "$APP/racer3d.desktop"
+          cp LICENSE "$APP/LICENSE"
+          ls -la "$APP"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/appimagetool" "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
+          chmod +x "$RUNNER_TEMP/appimagetool"
+          OUT="dist/RACER3D-${VER}-linux-x86_64.AppImage"
+          ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$RUNNER_TEMP/appimagetool" --no-appstream "$APP" "$OUT"
+          chmod +x "$OUT"
+          ls -la dist
+          file "$OUT"
+
+      - name: Smoke test AppImage (extract + headless, native gdext)
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$(pwd)/dist/RACER3D-${VER}-linux-x86_64.AppImage"
+          rm -rf "$RUNNER_TEMP/appimg" && mkdir -p "$RUNNER_TEMP/appimg"
+          (cd "$RUNNER_TEMP/appimg" && "$OUT" --appimage-extract >/dev/null)
+          ls -la "$RUNNER_TEMP/appimg/squashfs-root" | head -12
+          test -x "$RUNNER_TEMP/appimg/squashfs-root/AppRun"
+          "$RUNNER_TEMP/appimg/squashfs-root/AppRun" --headless --quit-after 1600 --audio-driver Dummy -- --demo > "$RUNNER_TEMP/smoke_appimage.log" 2>&1 || true
+          grep -E 'RaceNative ready|\[main\] (GO|Racer3D ready|native node)|START/FINISH|signal race_started' "$RUNNER_TEMP/smoke_appimage.log" | head -10
+          grep -q 'RaceNative ready | gdext 0.5.6' "$RUNNER_TEMP/smoke_appimage.log"
+          grep -q '\[main\] GO' "$RUNNER_TEMP/smoke_appimage.log"
+          grep -q 'START/FINISH crossed' "$RUNNER_TEMP/smoke_appimage.log"
+          grep -q 'signal race_started' "$RUNNER_TEMP/smoke_appimage.log"
+
+      - name: Checksums + artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum "RACER3D-${VER}-linux-x86_64.AppImage" > "RACER3D-${VER}-linux-x86_64.AppImage.sha256"
+          cat ./*.sha256
+          ls -la
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RACER3D-${{ env.VER }}-linux
+          path: dist/*
+          retention-days: 14
+          if-no-files-found: error
+
+  release:
+    name: GitHub Release v${{ needs.meta.outputs.version }}
+    needs: [meta, macos, windows, linux]
+    if: needs.meta.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VER: ${{ needs.meta.outputs.version }}
+      TAG: ${{ needs.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download installers
+        uses: actions/download-artifact@v4
+        with:
+          pattern: RACER3D-${{ needs.meta.outputs.version }}-*
+          path: dist
+          merge-multiple: true
+      - name: Assemble checksums + release notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          rm -f *.sha256 SHA256SUMS.txt
+          ls -la
+          sha256sum RACER3D-*.dmg RACER3D-*.exe RACER3D-*.AppImage > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          cd ..
+          cat > release_notes.md <<EOF
+          # RACER3D ${VER} — GT Sprint
+
+          Native desktop builds of RACER3D **${VER}** (version rule \`0.1.x\`, source: \`VERSION\` file).
+          Play in the browser: https://racer3d.fun
+
+          ## Downloads
+
+          | Platform | Asset | Notes |
+          | --- | --- | --- |
+          | macOS (universal: Apple Silicon + Intel) | \`RACER3D-${VER}-macos-universal.dmg\` | Open the DMG, drag **RACER3D** to Applications. The app is ad-hoc signed but **not notarized**: first launch right-click → **Open**, or \`xattr -dr com.apple.quarantine /Applications/RACER3D.app\`. |
+          | Windows 10/11 x64 | \`RACER3D-${VER}-windows-x64-setup.exe\` | Inno Setup installer (per-user, no admin needed). Unsigned: if SmartScreen appears choose **More info → Run anyway**. |
+          | Linux x86_64 | \`RACER3D-${VER}-linux-x86_64.AppImage\` | \`chmod +x\` then run. If FUSE is unavailable: \`--appimage-extract-and-run\`. Needs a GL 3.3 / Vulkan capable driver (Forward+ renderer). |
+
+          \`SHA256SUMS.txt\` lists the SHA-256 of all three packages.
+
+          ## What's inside
+
+          - Godot **4.8** desktop export, Forward+ renderer, 1280×720, 120 Hz physics.
+          - Native vehicle dynamics, barrier collisions, lap/timing logic and autopilot in **Rust** (\`racer3d_native\`, godot-rust/gdext 0.5.6, API 4.7 bindings running on Godot 4.8).
+          - Procedurally built Blender 5.3 assets (GT3-style car, 584.8 m circuit with pit, grandstand, gantry and environment).
+          - 3-lap sprint: menu → start lights → GO → timing/lap HUD → results; keyboard controls (W/S/A/D, arrows, Space handbrake, C camera, P autopilot, R restart, Esc menu).
+
+          ## Verify checksums
+
+          \`\`\`bash
+          sha256sum -c SHA256SUMS.txt
+          \`\`\`
+
+          The three packages are built from tag \`${TAG}\` by \`.github/workflows/desktop.yml\`. Unsigned builds: Gatekeeper/SmartScreen warnings are expected; see the table above.
+          EOF
+          head -12 release_notes.md
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG exists — uploading assets with --clobber"
+            gh release upload "$TAG" dist/* --clobber
+          elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            gh release create "$TAG" dist/* --title "RACER3D ${TAG}" --notes-file release_notes.md --verify-tag
+          else
+            gh release create "$TAG" dist/* --title "RACER3D ${TAG}" --notes-file release_notes.md --target "$GITHUB_SHA"
+          fi
+          gh release view "$TAG" --json url,isDraft,isPrerelease,assets -q '.url + " draft=" + (.isDraft|tostring) + " prerelease=" + (.isPrerelease|tostring), (.assets[] | "  " + .name + "  " + (.size|tostring) + " bytes")'

@@ -24,3 +24,7 @@ blender/__pycache__/
 *.log
 !docs/*.log
 web/
+
+# Local desktop exports / installers
+build/
+dist/

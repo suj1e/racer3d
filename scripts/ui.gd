@@ -11,6 +11,11 @@ const RED := Color("e2392a")
 const GREY := Color("9c988f")
 
 const MENU_ITEMS := ["START RACE", "HOW TO PLAY", "QUIT"]
+
+
+## Game version (single source: /VERSION -> project.godot config/version).
+static func _ver() -> String:
+	return str(ProjectSettings.get_setting("application/config/version", "0.0.0"))
 const RESULT_ITEMS := ["RACE AGAIN", "BACK TO MENU", "QUIT"]
 
 var main
@@ -232,9 +237,9 @@ func _draw_menu() -> void:
 	_tracked(Vector2(x, H - 94), "W / S  THROTTLE - BRAKE     A / D  STEER     SPACE  HANDBRAKE", 12, _a(PAPER, 0.74))
 	_tracked(Vector2(x, H - 70), "C  CAMERA     P  AUTOPILOT     ENTER  SELECT     ESC  BACK", 12, _a(PAPER, 0.74))
 	_rule(x, H - 50, rx, 0.12)
-	var build_tag := "GODOT 4.8  /  GODOT-RUST GDEXT 0.5.6  /  120 HZ NATIVE PHYSICS"
+	var build_tag := "V%s  /  GODOT 4.8  /  GODOT-RUST GDEXT 0.5.6  /  120 HZ" % _ver()
 	if main != null and main.native_backend == "gdscript":
-		build_tag = "GODOT 4.8 WEB  /  GDSCRIPT FALLBACK  /  120 HZ FIXED PHYSICS"
+		build_tag = "V%s  /  GODOT 4.8 WEB  /  GDSCRIPT FALLBACK  /  120 HZ" % _ver()
 	_tracked(Vector2(x, H - 26), build_tag, 11, GREY)
 
 	# caption on the live scene (right side)
@@ -503,7 +508,7 @@ func _draw_results() -> void:
 	# masthead
 	draw_rect(Rect2(x, 44, 10, 10), YELLOW)
 	_tracked(Vector2(x + 22, 55), "ROUND 01 / SPRINT", 13, PAPER, true)
-	_tracked_r(rx, 55, "CHEQUERED FLAG", 13, GREY)
+	_tracked_r(rx, 55, "CHEQUERED FLAG  /  V%s" % _ver(), 13, GREY)
 	_rule(x, 76, rx, 0.2)
 
 	# title
