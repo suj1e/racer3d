@@ -107,7 +107,13 @@ jobs:
           set -euo pipefail
           BASE="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
           mkdir -p "$RUNNER_TEMP/godot"
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot/godot.zip" "$BASE/Godot_v${GODOT_VERSION}-stable_macos.universal.zip"
+          # Godot 4.8 ships separate arm64 / x86_64 macOS editor zips.
+          case "$(uname -m)" in
+            arm64) MAC_PKG="macos.arm64" ;;
+            *)     MAC_PKG="macos.x86_64" ;;
+          esac
+          echo "macOS runner arch $(uname -m) -> $MAC_PKG"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot/godot.zip" "$BASE/Godot_v${GODOT_VERSION}-stable_${MAC_PKG}.zip"
           unzip -q -o "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
           GODOT="$RUNNER_TEMP/godot/Godot.app/Contents/MacOS/Godot"
           chmod +x "$GODOT"
