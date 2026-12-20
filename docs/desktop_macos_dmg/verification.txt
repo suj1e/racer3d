@@ -1,0 +1,55 @@
+== CI-built macOS DMG local verification (2026-12-20T14:31:21Z) ==
+artifact: /tmp/art_50636/RACER3D-0.1.0-macos/RACER3D-0.1.0-macos-universal.dmg (downloaded with: gh run download 50636115159)
+
+-- sha256 / size
+1bb0736021533e1810eec1d988babdfb2f93ed8e9b6b61c74b630419b07a714b  /tmp/art_50636/RACER3D-0.1.0-macos/RACER3D-0.1.0-macos-universal.dmg
+103630679 bytes
+
+-- mounted image contents (/tmp/mnt_ci_dmg)
+total 0
+drwxr-xr-x    4 sujie  staff   128 12月 20 22:24 .
+drwxrwxrwt  170 root   wheel  5440 12月 20 22:28 ..
+lrwxr-xr-x    1 sujie  staff    13 12月 20 22:24 Applications -> /Applications
+drwxr-xr-x    3 sujie  staff    96 12月 20 22:24 RACER3D.app
+
+-- bundled Rust dylib
+Architectures in the fat file: /tmp/mnt_ci_dmg/RACER3D.app/Contents/Frameworks/libracer3d_native.dylib are: x86_64 arm64 
+
+-- codesign
+codesign: valid on disk
+Identifier=fun.racer3d.game
+Signature=adhoc
+TeamIdentifier=not set
+
+-- Info.plist
+Racer3D
+fun.racer3d.game
+0.1.0
+0.1.0
+
+-- headless smoke from the mounted DMG (--quit-after 1600 --audio-driver Dummy -- --demo)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+[racer3d-native] RaceNative ready | gdext 0.5.6 (API 4.7) on Godot 4.8-stable (official) | circuit 584.79 m, 585 centreline points, 120 native physics ticks/s
+[main] native node: racer3d_native 0.1.0 | gdext godot 0.5.6 | godot 4.8-stable (official)
+[main] Racer3D ready | state=menu | laps=3 | demo=true | shots=
+[main] GO
+[racer3d-native] START/FINISH crossed at speed 50.6 km/h -> lap 1/3 timing started
+[main] signal race_started
+
+-- windowed full 3-lap run from the mounted DMG (--resolution 1280x720 -- --shots=/tmp/ci_dmg_shots)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+Metal 4.0 - Forward+ - Using Device #0: Apple - Apple M1 Max (Apple7)
+[racer3d-native] RaceNative ready | gdext 0.5.6 (API 4.7) on Godot 4.8-stable (official) | circuit 584.79 m, 585 centreline points, 120 native physics ticks/s
+[shots] saved /tmp/ci_dmg_shots/01_menu.png (1280x720) err=0
+[shots] saved /tmp/ci_dmg_shots/02_race_go.png (1280x720) err=0
+[shots] saved /tmp/ci_dmg_shots/03_race_straight.png (1280x720) err=0
+[shots] saved /tmp/ci_dmg_shots/04_race_turn1.png (1280x720) err=0
+[shots] saved /tmp/ci_dmg_shots/05_race_backstraight.png (1280x720) err=0
+[shots] saved /tmp/ci_dmg_shots/06_race_hoodcam.png (1280x720) err=0
+[shots] saved /tmp/ci_dmg_shots/07_race_chicane.png (1280x720) err=0
+[shots] saved /tmp/ci_dmg_shots/08_final_lap.png (1280x720) err=0
+[racer3d-native] RACE FINISHED: 3 laps in 84.075s, best lap 27.808s, wall hits 0
+[main] signal race_finished total=84.075 best=27.808
+[shots] saved /tmp/ci_dmg_shots/09_results.png (1280x720) err=0
+[shots] DONE (9 screenshots) total=84.075 best=27.808 wall_hits=0
+EXIT=0

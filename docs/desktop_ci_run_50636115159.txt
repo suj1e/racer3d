@@ -1,0 +1,45 @@
+== Desktop workflow dispatch (build-only) run 50636115159 — 2026-12-20T14:15:22Z -> 14:25:39Z, conclusion=success
+commit 151d4f1, inputs: version=0.1.0 make_release=false
+URL https://github.com/sujie/racer3d/actions/runs/50636115159
+
+== Jobs
+  Resolve version: success (8 s)
+  macOS (universal .dmg): success (591 s) — cold two-target Rust build; templates + rust target caches saved
+  Linux x86_64 (.AppImage): success (124 s)
+  Windows x64 (Inno Setup installer): success (170 s)
+  GitHub Release v${{ needs.meta.outputs.version }}: skipped (make_release=false)
+
+== macOS job evidence
+  Architectures in the fat file: rust/target/release/libracer3d_native.dylib are: x86_64 arm64
+  build/macos/RACER3D.app: valid on disk
+  [racer3d-native] RaceNative ready | gdext 0.5.6 (API 4.7) on Godot 4.8-stable (official) | circuit 584.79 m, 585 centreline points, 120 native physics ticks/s
+  [main] native node: racer3d_native 0.1.0 | gdext godot 0.5.6 | godot 4.8-stable (official)
+  [main] GO
+  [racer3d-native] START/FINISH crossed at speed 50.6 km/h -> lap 1/3 timing started
+  [main] signal race_started
+  created: /Users/runner/work/racer3d/racer3d/dist/RACER3D-0.1.0-macos-universal.dmg
+  lrwxr-xr-x   1 runner  staff   13 Dec 20 14:24 Applications -> /Applications
+  1bb0736021533e1810eec1d988babdfb2f93ed8e9b6b61c74b630419b07a714b  RACER3D-0.1.0-macos-universal.dmg
+  -rw-r--r--@  1 runner  staff  103630679 Dec 20 14:25 RACER3D-0.1.0-macos-universal.dmg
+
+== Linux job evidence
+  /home/runner/work/_temp/RACER3D.AppDir should be packaged as dist/RACER3D-0.1.0-linux-x86_64.AppImage
+  Creating 4.0 filesystem on dist/RACER3D-0.1.0-linux-x86_64.AppImage, block size 131072.
+  -rwxr-xr-x  1 runner runner 66009592 Dec 20 14:17 RACER3D-0.1.0-linux-x86_64.AppImage
+  dist/RACER3D-0.1.0-linux-x86_64.AppImage: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), static-pie linked, BuildID[sha1]=ef655b05ac26feebfd3bc24ec7ccb30389cefc33, stripped
+  [racer3d-native] RaceNative ready | gdext 0.5.6 (API 4.7) on Godot 4.8-stable (official) | circuit 584.79 m, 585 centreline points, 120 native physics ticks/s
+  [main] GO
+  [racer3d-native] START/FINISH crossed at speed 50.6 km/h -> lap 1/3 timing started
+  [main] signal race_started
+  669651d1a3184c6d2772e9f2a7398a2a5798db7dc2480b6e318817d2fc553b87  RACER3D-0.1.0-linux-x86_64.AppImage
+
+== Windows job evidence
+  RACER3D.console.exe     71369
+  exe FileVersion=0.1.0.0 ProductVersion=0.1.0.0
+  [racer3d-native] RaceNative ready | gdext 0.5.6 (API 4.7) on Godot 4.8-stable (official) | circuit 584.79 m, 585 centreline points, 120 native physics ticks/s
+  [main] GO
+  [racer3d-native] START/FINISH crossed at speed 50.6 km/h -> lap 1/3 timing started
+  [main] signal race_started
+  Compressing: D:\a\racer3d\racer3d\build\windows\RACER3D.console.exe
+  D:\a\racer3d\racer3d\dist\RACER3D-0.1.0-windows-x64-setup.exe
+  uninstalled cleanly

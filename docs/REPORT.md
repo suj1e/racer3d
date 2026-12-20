@@ -215,3 +215,91 @@ No TXT `_github-pages-challenge-suj1e` record was needed (`pending_domain_unveri
 - godot-rust wasm is experimental/unsupported upstream; if it matures, `variant/extensions_support` + a wasm32 gdext build could replace the fallback.
 - If the DNS records are later changed (e.g., AAAA reverts to `8000::154…`), certificate renewal or IPv6 reachability can fail; the AAAA prefixes are `8000`, `8001`, `8002`, `8003`.
 - `https://suj1e.github.io/racer3d/` redirects to `http://racer3d.fun/` first (GitHub's redirect) and relies on the HTTP→HTTPS redirect that is now enabled.
+
+---
+
+# Part 3 — Desktop installers (macOS / Windows / Linux), version rule 0.1.x
+
+## 17. Version rule & single source
+
+- **Rule:** `0.1.x` (`^0\.1\.[0-9]+$`); current version **`0.1.0`**.
+- **Single source:** repository-root `VERSION` (`0.1.0`). `tools/sync_version.py` validates the format and writes it to:
+  - `project.godot`: `application/config/version="0.1.0"` (the UI reads it via `ProjectSettings.get_setting("application/config/version")`; menu footer shows `V0.1.0 / GODOT 4.8 / GODOT-RUST GDEXT 0.5.6 / 120 HZ` on desktop, `V0.1.0 / GODOT 4.8 WEB / GDSCRIPT FALLBACK / 120 HZ` on Web, results header `CHEQUERED FLAG / V0.1.0`).
+  - `export_presets.cfg`: macOS `application/short_version` & `application/version` → `0.1.0`; Windows `application/file_version` & `application/product_version` → `0.1.0.0`.
+- **Script modes:** `--set 0.1.1` (bump VERSION + sync), `--version X` (sync an explicit version without editing VERSION; used by dispatch builds), `--check` (fail if out of sync; run by CI meta job), `--print` (emit `version=` / `tag=` lines; also writes `$GITHUB_OUTPUT`).
+- **Bump workflow (documented in README):** `python3 tools/sync_version.py --set 0.1.1` → commit → `git tag v0.1.1` → `git push --follow-tags`. The tag must equal `VERSION`; `desktop.yml`'s `meta` job rejects mismatches.
+- **Manual test build:** `gh workflow run desktop.yml -f version=0.1.0 -f make_release=false` (build-only; any `0.1.x`, syncs workspace files only). `make_release=true` only allowed when `version == VERSION` and creates tag+release at `main` HEAD if missing.
+
+## 18. Export presets (desktop) & native libraries
+
+`export_presets.cfg` now contains four presets (Web preset byte-unchanged apart from staying preset.0):
+
+| Preset | Platform | Export path | Key options | Native lib bundled by Godot export |
+| --- | --- | --- | --- | --- |
+| `macOS` | macOS | `build/macos/RACER3D.app` | `binary_format/architecture=universal`, `codesign/codesign=0` (ad-hoc signed after export by `codesign --force --deep --sign -`), min 10.13 x86_64 / 11.0 arm64 | `Contents/Frameworks/libracer3d_native.dylib` (universal via `lipo`) |
+| `Windows Desktop` | Windows Desktop | `build/windows/RACER3D.exe` | `binary_format/architecture=x86_64`, `binary_format/embed_pck=true`, `debug/export_console_wrapper=2` (produces `RACER3D.console.exe` for headless CI smoke), `application/file_version=0.1.0.0` | `racer3d_native.dll` |
+| `Linux` | Linux | `build/linux/RACER3D.x86_64` | `binary_format/architecture=x86_64`, `binary_format/embed_pck=true` | `libracer3d_native.so` |
+| `Web` | Web | `web/index.html` | unchanged (single-thread GL Compatibility; `.gdextension` excluded) | — (GDScript fallback) |
+
+`racer3d_native.gdextension` already had per-platform paths matching Godot's export copying (`macos.release`, `windows.release.x86_64`, `linux.release.x86_64`); CI builds place the libraries at those exact paths and the export bundles them. The exported `.app` plist executable is `Racer3D` (project name) — the workflow reads `CFBundleExecutable` with PlistBuddy instead of hard-coding.
+
+Local cross-export smoke (macOS host with the official templates installed, placeholder libs): `Windows Desktop` produced `RACER3D.exe` (141.8 MB PE32+ GUI) + `racer3d_native.dll` + `RACER3D.console.exe` (71 KB), `Linux` produced `RACER3D.x86_64` (113.2 MB ELF 64-bit PIE) + `libracer3d_native.so`, both with embedded pck. `macOS` produced `RACER3D.app` (181 MB, `Racer3D` universal Mach-O, `Racer3D.pck` in Resources, dylib in Frameworks).
+
+## 19. Workflow `.github/workflows/desktop.yml`
+
+- **Triggers:** `push.tags: ['v0.1.*']` and `workflow_dispatch` (`version`, `make_release`). Ordinary pushes do not trigger it. `permissions: contents: read` by default; only the `release` job gets `contents: write`.
+- **`meta` job:** resolves the version (tag ↔ VERSION check, or dispatch input/VERSION), validates the `0.1.x` regex, runs `sync_version.py --check`, outputs `version`, `tag`, `release` flags; refuses a dispatch release with a version different from `VERSION`.
+- **`macos` job (`macos-latest` → `macos-26-arm64` image):** caches `~/Library/Application Support/Godot/export_templates/4.8.stable` (key `godot-export-templates-4.8-macos-v1`) and Rust (`~/.cargo`, `rust/target`). Downloads `Godot_v4.8-stable_macos.<arch>.zip` (Godot 4.8 ships separate arm64/x86_64 zips — first run failed with 404 on the old `macos.universal.zip` name and was fixed by picking the package from `uname -m`), extracts only `templates/macos.zip` + `version.txt` from the 1.35 GB tpz. `rustup target add aarch64-apple-darwin x86_64-apple-darwin`, `cargo build --release --locked --target` both, `lipo -create` → `rust/target/release/libracer3d_native.dylib` (verified fat `x86_64 arm64`). Headless import (ignored exit code — Godot prints benign warnings) + `--export-release "macOS"`, checks dylib inside `Contents/Frameworks`, plist version == VERSION, ad-hoc signs (`codesign --force --deep --sign -`), verifies (`codesign --verify --deep --strict`). **Smoke:** runs the bundle executable headless `--quit-after 1600 --audio-driver Dummy -- --demo`, greps `RaceNative ready | gdext 0.5.6`, `[main] GO`, `START/FINISH crossed`, `signal race_started`. **DMG:** stages app + `Applications -> /Applications` symlink in `$RUNNER_TEMP` (outside the project: an earlier local attempt staged it under `build/dmg`, which made Godot follow the symlink and scan `/Applications`; also added `build/.gdignore` and `build/` to `.gitignore`), `hdiutil create -format UDZO`, mounts it read-only to verify the app + symlink, writes `.sha256`, uploads artifact `RACER3D-<ver>-macos`.
+- **`windows` job (`windows-latest`):** caches templates (`~\AppData\Roaming\Godot\export_templates\4.8.stable`, key `...-windows-v1`) + Rust. Uses `Godot_v4.8-stable_win64_console.exe` as `GODOT_BIN` so PowerShell waits and captures output. Extracts `templates/windows_*` with preinstalled 7-Zip. `cargo build --release --locked` (MSVC, ~2.5 min with cache). `--export-release 'Windows Desktop'`; checks `RACER3D.exe` + `racer3d_native.dll`, prints `FileVersion=0.1.0.0` and asserts it starts with `$VER`. **Smoke** runs `RACER3D.console.exe --headless ...` and greps the same markers (needed `debug/export_console_wrapper=2`; value `1` produced no console exe for release exports). **Installer:** preinstalled Inno Setup 6 (`ISCC.exe`, choco fallback), `packaging/windows/RACER3D.iss` (per-user `PrivilegesRequired=lowest`, AppId GUID, Start-menu + optional desktop icon, uninstaller, `license.txt`). **Verify:** silent install `/VERYSILENT /DIR=<runner temp>` → installed files present → run the *installed* `RACER3D.console.exe` headless and grep markers → run uninstaller `/VERYSILENT` → write `.sha256`, upload artifact `RACER3D-<ver>-windows`.
+- **`linux` job (`ubuntu-latest`):** installs `librsvg2-bin unzip file`; caches templates (`~/.local/share/godot/export_templates/4.8.stable`, key `...-linux-v1`) + Rust. Downloads the Linux editor zip, extracts `templates/linux_*`. `cargo build --release --locked`, `--export-release "Linux"`, checks binary + `libracer3d_native.so`. **AppImage:** AppDir = `RACER3D.x86_64` + `libracer3d_native.so` + `AppRun` + `racer3d.desktop` (`Categories=Game;` after appimagetool rejected the unregistered `RacingGame`) + `racer3d.png`/`.DirIcon` (rsvg-convert of `icon.svg` at 256 px) + LICENSE; `appimagetool-x86_64.AppImage` from `AppImage/appimagetool` continuous, run with `ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1` (no FUSE on runners). **Verify:** `RACER3D-*.AppImage --appimage-extract` in `$RUNNER_TEMP`, run extracted `AppRun --headless ... --demo`, grep the four markers, write `.sha256`, upload artifact `RACER3D-<ver>-linux`.
+- **`release` job (skipped unless tag or `make_release=true`):** downloads the three artifacts with `actions/download-artifact@v4` (`pattern: RACER3D-<ver>-*`, merged), regenerates `SHA256SUMS.txt`, writes release notes (download table, unsigned-build instructions, what's inside, checksum commands), then `gh release create "$TAG" dist/* --title "RACER3D $TAG" --notes-file release_notes.md --verify-tag` for tags (or `--target $GITHUB_SHA` for dispatch releases), or `gh release upload --clobber` if the release already exists, and prints assets.
+
+Caches (verified in logs): `rust-{macos-universal,windows,linux-*}-<Cargo.lock hash>-v1`, `godot-export-templates-4.8-{macos,windows,linux}-v1`, plus the Web templates cache from `pages.yml`. The macOS cold build compiling both Rust targets took 591 s; Linux 124 s; Windows 170 s (incl. installer + silent install/uninstall smokes).
+
+## 20. Verification
+
+### 20.1 Dispatch test build (build-only, no release) — run [50636115159](https://github.com/sujie/racer3d/actions/runs/50636115159)
+
+`gh workflow run desktop.yml -f version=0.1.0 -f make_release=false` at `151d4f1`: **all three platform jobs + meta succeeded**, release job skipped. Downloaded artifacts (`gh run download 50636115159`):
+
+| Artifact | File | Bytes | SHA-256 |
+| --- | --- | --- | --- |
+| `RACER3D-0.1.0-macos` | `RACER3D-0.1.0-macos-universal.dmg` | 103,630,679 | `1bb0736021533e1810eec1d988babdfb2f93ed8e9b6b61c74b630419b07a714b` |
+| `RACER3D-0.1.0-windows` | `RACER3D-0.1.0-windows-x64-setup.exe` | 62,361,928 | `ea63335d06766b921733999aac6047fcc60332caa9e7c2c82ec18b85d59ab136` |
+| `RACER3D-0.1.0-linux` | `RACER3D-0.1.0-linux-x86_64.AppImage` | 66,009,592 | `669651d1a3184c6d2772e9f2a7398a2a5798db7dc2480b6e318817d2fc553b87` |
+
+CI log evidence (full extracts in `docs/desktop_ci_run_50636115159.txt`):
+- macOS: `Architectures in the fat file: rust/target/release/libracer3d_native.dylib are: x86_64 arm64`; `valid on disk`; smoke `RaceNative ready | gdext 0.5.6 (API 4.7) on Godot 4.8-stable`, `[main] GO`, `START/FINISH crossed at speed 50.6 km/h`, `signal race_started`; DMG created & mounted (`Applications -> /Applications`).
+- Linux: `RACER3D-0.1.0-linux-x86_64.AppImage: ELF 64-bit LSB pie executable, x86-64`; extracted AppRun smoke printed `RaceNative ready | gdext 0.5.6`, `[main] GO`, `START/FINISH crossed`, `signal race_started`.
+- Windows: `exe FileVersion=0.1.0.0 ProductVersion=0.1.0.0`; `RACER3D.console.exe`; smoke from `build\windows` printed the same four markers; `ISCC` produced `RACER3D-0.1.0-windows-x64-setup.exe`; silent install → installed-file smoke → uninstall all passed.
+
+### 20.2 CI-built macOS DMG tested on the local Apple Silicon Mac
+
+From `/tmp/art_50636/RACER3D-0.1.0-macos/RACER3D-0.1.0-macos-universal.dmg` (downloaded back via `gh run download`):
+- `shasum -a 256` = artifact hash above; mounted read-only; `Applications -> /Applications`; `RACER3D.app`.
+- `libracer3d_native.dylib` = Mach-O universal (`x86_64 arm64`); `codesign --verify --deep --strict` OK; `codesign -dv`: `Identifier=fun.racer3d.game`, `Signature=adhoc`; `CFBundleShortVersionString=0.1.0`.
+- Headless smoke from the mounted image: `[racer3d-native] RaceNative ready | gdext 0.5.6 (API 4.7) on Godot 4.8-stable (official)`, `[main] native node: racer3d_native 0.1.0 | gdext godot 0.5.6`, `[main] GO`, `START/FINISH crossed`, `signal race_started`, exit 0.
+- Windowed run from the mounted image (`--resolution 1280x720 -- --shots=...`): 9 screenshots, `[shots] DONE (9 screenshots) total=84.075 best=27.808 wall_hits=0`, `EXIT=0`; menu footer shows `V0.1.0 / GODOT 4.8 / GODOT-RUST GDEXT 0.5.6 / 120 HZ`, results header `CHEQUERED FLAG / V0.1.0`. Screenshots + logs preserved in `docs/desktop_macos_dmg/`.
+
+### 20.3 GitHub Release v0.1.0
+
+Tag `v0.1.0` pushed on the final `main` commit; `desktop.yml` tag run (see `docs/desktop_installers.txt` for run id/URL, asset sizes and the release link) builds the same three packages and the `release` job publishes:
+https://github.com/suj1e/racer3d/releases/tag/v0.1.0 — assets `RACER3D-0.1.0-macos-universal.dmg`, `RACER3D-0.1.0-windows-x64-setup.exe`, `RACER3D-0.1.0-linux-x86_64.AppImage`, `SHA256SUMS.txt` (public, non-draft, non-prerelease).
+
+### 20.4 Regression checks
+
+- `./scripts/verify.sh` after version/UI changes: `ALL CHECKS PASSED` (Rust desktop `test_controls` ok, `test_race` 84.075 s / 27.808 s / 10,244 steps; native gdext logged).
+- `python3 tools/sync_version.py --check`: OK 0.1.0.
+- Web Pages unaffected: `pages.yml` runs on both pushes succeeded (50634901119 for `5674422`, 50636105012 for `151d4f1`); the Web export excludes desktop presets' presence from mattering (Web preset untouched; gdextension still excluded from the Web pack). The version string now also appears in the Web UI (`V0.1.0 / GODOT 4.8 WEB / GDSCRIPT FALLBACK / 120 HZ`).
+
+## 21. Limitations / residual risks (desktop)
+
+- **Unsigned / not notarized:** macOS app is ad-hoc signed only → Gatekeeper first-launch requires right-click → Open or removing `com.apple.quarantine`; Windows installer has no Authenticode signature → SmartScreen "More info → Run anyway". No Apple Developer ID / code-signing certificate exists for this project.
+- **macOS architecture:** universal app + universal Rust dylib built; locally exercised on Apple Silicon only (x86_64 slice compiled/lipo'd, not executed on Intel hardware). Minimum macOS 11 (arm64) / 10.13 (x86_64) per preset.
+- **Windows / Linux are CI-verified only:** headless exported-app smoke, installer silent install + installed smoke + uninstall (Windows), AppImage extract + AppRun smoke (Linux). No interactive GUI/window session was run on those runners and no physical Windows/Linux desktop was used; Forward+ rendering on real Linux GPUs/VM drivers and SmartScreen/UAC UX are untested. Windows build is x64 only; ARM64 Windows not built.
+- **Linux AppImage** uses `AppRun` shell script + binary; FUSE users need `libfuse2`; Ubuntu 24.04 AppArmor userns restrictions may require `--appimage-extract-and-run`. AppImage has no update info/zsync; desktop integration relies on the embedded `.desktop` + icon when extracted/integrated.
+- **Package size:** macOS `.app` is 181 MB unpacked (99 MB DMG), Windows 59 MB, Linux 63 MB — mostly Godot 4.8 export templates + 37 MB embedded track assets. No delta updates; every release uploads full installers.
+- **Version rule is limited to 0.1.x** by the regex (`^0\.1\.[0-9]+$`); bumping to 0.2.x requires updating `tools/sync_version.py` and the tag trigger `v0.1.*`.
+- **No signing secrets in CI** — nothing sensitive is stored; the release job uses the default `GITHUB_TOKEN` with job-scoped `contents: write`.
+- **Windows installer** installs per-user (lowest privileges, `%LOCALAPPDATA%\Programs\RACER3D`); machine-wide install needs admin via `/ALLUSERS` override (Inno `PrivilegesRequiredOverridesAllowed=dialog` allows choosing it).
+- **macOS DMG staging** must stay outside the repository (see §19) to avoid Godot following the `Applications` symlink; the workflow uses `$RUNNER_TEMP`.
