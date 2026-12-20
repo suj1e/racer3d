@@ -1,0 +1,59 @@
+== Desktop installers & releases (evidence, 2026-12-20) ==
+
+Version rule: 0.1.x — single source VERSION=0.1.0 -> project.godot / export_presets.cfg / UI
+Workflow: .github/workflows/desktop.yml (on: push tag v0.1.*, workflow_dispatch{version, make_release})
+Presets: macOS (universal .app -> ad-hoc sign -> .dmg), Windows Desktop (x64, embed pck, console wrapper),
+         Linux (x86_64, embed pck -> AppRun + appimagetool AppImage)
+
+-- Release v0.1.0 (tag push) -------------------------------------------------
+URL:      https://github.com/suj1e/racer3d/releases/tag/v0.1.0
+Tag:      v0.1.0 on bb2ad95  (public, draft=false, prerelease=false, published 2026-12-20T14:41:47Z)
+Run:      https://github.com/suj1e/racer3d/actions/runs/50637941085  (event=push tag, success, 14:32:22Z -> 14:41:50Z)
+Jobs:     Resolve version 8 s | macOS 516 s | Linux 121 s | Windows 177 s | GitHub Release v0.1.0 22 s
+Release assets (from gh release view / GitHub API):
+  11d401a3fe68ebefb981878c8446af1264543d96794bf36ab045908edf72371e  RACER3D-0.1.0-macos-universal.dmg          103,628,626 B
+  7df7811abda69fad5c65319bb64af2d5a9b74bd50d1e510bbe0ce3a250de0606  RACER3D-0.1.0-windows-x64-setup.exe         62,360,860 B
+  5b35e6eb18c40dd0186b6ec6e163296513a5ab4c80c8b5a88cdf09d4e1dfc382  RACER3D-0.1.0-linux-x86_64.AppImage         66,009,592 B
+  SHA256SUMS.txt 304 B (contents = the three lines above)
+Public URLs (all HTTP 200 after redirect to release-assets.githubusercontent.com):
+  https://github.com/suj1e/racer3d/releases/download/v0.1.0/RACER3D-0.1.0-macos-universal.dmg
+  https://github.com/suj1e/racer3d/releases/download/v0.1.0/RACER3D-0.1.0-windows-x64-setup.exe
+  https://github.com/suj1e/racer3d/releases/download/v0.1.0/RACER3D-0.1.0-linux-x86_64.AppImage
+  https://github.com/suj1e/racer3d/releases/download/v0.1.0/SHA256SUMS.txt
+
+-- Release DMG verified locally (downloaded from the public release URL) ------
+  curl -L https://github.com/suj1e/racer3d/releases/download/v0.1.0/RACER3D-0.1.0-macos-universal.dmg
+  size 103,628,626 B; shasum -a 256 -c against release SHA256SUMS.txt -> "RACER3D-0.1.0-macos-universal.dmg: OK"
+  hdiutil attach -nobrowse -readonly -> Applications -> /Applications symlink, RACER3D.app
+  codesign --verify --deep --strict -> valid (Identifier=fun.racer3d.game, Signature=adhoc)
+  lipo -info Contents/Frameworks/libracer3d_native.dylib -> "are: x86_64 arm64"
+  headless smoke from mounted image:
+    [racer3d-native] RaceNative ready | gdext 0.5.6 (API 4.7) on Godot 4.8-stable (official) | circuit 584.79 m, 585 centreline points, 120 native physics ticks/s
+    [main] native node: racer3d_native 0.1.0 | gdext godot 0.5.6 | godot 4.8-stable (official)
+    [main] GO
+    [racer3d-native] START/FINISH crossed at speed 50.6 km/h -> lap 1/3 timing started
+    [main] signal race_started
+    exit 0
+
+-- Dispatch build-only test run (before tagging) -----------------------------
+URL:      https://github.com/suj1e/racer3d/actions/runs/50636115159  (workflow_dispatch version=0.1.0 make_release=false, commit 151d4f1, success)
+Jobs:     Resolve version 8 s | macOS 591 s (cold: two Rust targets compiled) | Linux 124 s | Windows 170 s | release skipped
+Artifacts downloaded via `gh run download 50636115159` (not release assets; hashes differ byte-wise from release):
+  1bb0736021533e1810eec1d988babdfb2f93ed8e9b6b61c74b630419b07a714b  RACER3D-0.1.0-macos-universal.dmg          103,630,679 B
+  ea63335d06766b921733999aac6047fcc60332caa9e7c2c82ec18b85d59ab136  RACER3D-0.1.0-windows-x64-setup.exe         62,361,928 B
+  669651d1a3184c6d2772e9f2a7398a2a5798db7dc2480b6e318817d2fc553b87  RACER3D-0.1.0-linux-x86_64.AppImage         66,009,592 B
+This dispatch-run macOS DMG was additionally mounted locally and played through a full windowed
+3-lap race (Metal / Forward+): 9 screenshots, DONE total=84.075 best=27.808 wall_hits=0 -> docs/desktop_macos_dmg/
+
+-- CI per-platform verification (both runs) ----------------------------------
+  macOS:  lipo fat dylib x86_64+arm64; plist CFBundleShortVersionString == VERSION (0.1.0); ad-hoc codesign verify;
+          exported app headless smoke (RaceNative ready gdext 0.5.6 / GO / START+FINISH crossed / race_started);
+          DMG mounted read-only in CI (RACER3D.app + Applications symlink) -> sha256
+  Linux:  export-release Linux -> RACER3D.x86_64 + libracer3d_native.so; AppDir + AppRun + racer3d.desktop + png icon;
+          appimagetool -> .AppImage; CI extracts it (--appimage-extract) and runs AppRun headless smoke (same 4 markers)
+  Windows: export-release Windows Desktop -> RACER3D.exe + RACER3D.console.exe + racer3d_native.dll; PE FileVersion 0.1.0.0;
+          headless smoke; Inno Setup (packaging/windows/RACER3D.iss) -> RACER3D-0.1.0-windows-x64-setup.exe;
+          silent install to runner temp -> installed-files smoke -> silent uninstall (all pass)
+
+Web Pages unaffected: pages.yml runs on each push to main succeeded (50637934047 for bb2ad95 and later docs commits);
+https://racer3d.fun stays live with the 0.1.0 UI label.
