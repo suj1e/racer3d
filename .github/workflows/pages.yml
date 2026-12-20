@@ -1,0 +1,88 @@
+name: Deploy Web build to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: "4.8"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache Godot Web export templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/4.8.stable
+          key: godot-export-templates-${{ env.GODOT_VERSION }}-web-v1
+
+      - name: Install Godot ${{ env.GODOT_VERSION }} + Web export templates
+        run: |
+          set -euo pipefail
+          VER="${{ env.GODOT_VERSION }}"
+          BASE="https://github.com/godotengine/godot-builds/releases/download/${VER}-stable"
+
+          # --- editor / headless binary (Linux x86_64) ---
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot/godot.zip" "${BASE}/Godot_v${VER}-stable_linux.x86_64.zip"
+          unzip -q -o "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v${VER}-stable_linux.x86_64"
+          echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v${VER}-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+          # --- Web export templates only (the full tpz is ~1.3 GB; we cache it) ---
+          TPL_DIR="$HOME/.local/share/godot/export_templates/${VER}.stable"
+          mkdir -p "$TPL_DIR"
+          if [ ! -f "$TPL_DIR/web_nothreads_release.zip" ] || [ ! -f "$TPL_DIR/web_nothreads_debug.zip" ]; then
+            curl -fsSL --retry 3 -o "$RUNNER_TEMP/godot/templates.tpz" "${BASE}/Godot_v${VER}-stable_export_templates.tpz"
+            unzip -q -j -o "$RUNNER_TEMP/godot/templates.tpz" 'templates/web_*' 'templates/version.txt' -d "$TPL_DIR"
+            rm -f "$RUNNER_TEMP/godot/templates.tpz"
+          fi
+          ls -la "$TPL_DIR"
+
+      - name: Import project (headless)
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --version
+          "$GODOT_BIN" --headless --path . --import || true
+
+      - name: Export Web build (single-threaded / GL Compatibility)
+        run: |
+          set -euo pipefail
+          mkdir -p web
+          touch web/.gdignore web/.nojekyll
+          "$GODOT_BIN" --headless --path . --export-release Web web/index.html
+          cp CNAME web/CNAME
+          ls -la web
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

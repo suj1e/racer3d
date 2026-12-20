@@ -232,7 +232,10 @@ func _draw_menu() -> void:
 	_tracked(Vector2(x, H - 94), "W / S  THROTTLE - BRAKE     A / D  STEER     SPACE  HANDBRAKE", 12, _a(PAPER, 0.74))
 	_tracked(Vector2(x, H - 70), "C  CAMERA     P  AUTOPILOT     ENTER  SELECT     ESC  BACK", 12, _a(PAPER, 0.74))
 	_rule(x, H - 50, rx, 0.12)
-	_tracked(Vector2(x, H - 26), "GODOT 4.8  /  GODOT-RUST GDEXT 0.5.6  /  120 HZ NATIVE PHYSICS", 11, GREY)
+	var build_tag := "GODOT 4.8  /  GODOT-RUST GDEXT 0.5.6  /  120 HZ NATIVE PHYSICS"
+	if main != null and main.native_backend == "gdscript":
+		build_tag = "GODOT 4.8 WEB  /  GDSCRIPT FALLBACK  /  120 HZ FIXED PHYSICS"
+	_tracked(Vector2(x, H - 26), build_tag, 11, GREY)
 
 	# caption on the live scene (right side)
 	_tracked_r(W - 36, H - 26, "LIVE GRID  /  RACER3D RACEWAY", 11, _a(PAPER, 0.78))
@@ -283,13 +286,18 @@ func _draw_help() -> void:
 		"",
 		"Kerbs are slower. Grass has almost no grip.",
 		"Barriers are solid: contact scrubs speed and",
-		"emits a contact signal from the native code.",
+		"emits a contact signal from the simulation.",
 		"Best lap is kept for the session.",
 		"",
-		"All vehicle dynamics, track limits, lap timing",
-		"and HUD telemetry are computed in Rust and",
-		"streamed to Godot through GDExtension.",
 	]
+	if main != null and main.native_backend == "gdscript":
+		notes.append("Web build: vehicle dynamics, track limits,")
+		notes.append("lap timing and telemetry run in a GDScript")
+		notes.append("port of the Rust model (same physics, 120 Hz).")
+	else:
+		notes.append("All vehicle dynamics, track limits, lap timing")
+		notes.append("and HUD telemetry are computed in Rust and")
+		notes.append("streamed to Godot through GDExtension.")
 	for i in range(notes.size()):
 		_txt(fa, Vector2(rx, ly + i * 25.0 + 6), notes[i], 18, _a(PAPER, 0.86))
 
@@ -417,7 +425,10 @@ func _draw_hud() -> void:
 		_tracked_c(W * 0.5, 115, "OFF TRACK", 15, PAPER, true)
 
 	# bottom-left status
-	var tag := "AUTOPILOT ON  /  P TO TAKE OVER" if bool(n.is_autopilot()) else "NATIVE PHYSICS  /  GODOT-RUST GDEXT 0.5.6  /  120 HZ"
+	var phys_tag := "NATIVE PHYSICS  /  GODOT-RUST GDEXT 0.5.6  /  120 HZ"
+	if main != null and main.native_backend == "gdscript":
+		phys_tag = "GDSCRIPT WEB PHYSICS  /  120 HZ FIXED STEP"
+	var tag := "AUTOPILOT ON  /  P TO TAKE OVER" if bool(n.is_autopilot()) else phys_tag
 	_tracked(Vector2(44, H - 44), tag, 11, YELLOW if bool(n.is_autopilot()) else GREY)
 	var cam_tag := "CAM: HOOD" if main.cam_mode == 1 else "CAM: CHASE"
 	_tracked(Vector2(44, H - 66), cam_tag + "  /  C TO SWITCH     ESC MENU", 11, _a(GREY, 0.9))

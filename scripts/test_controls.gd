@@ -11,7 +11,11 @@ var started_sig := 0
 
 func _initialize():
 	print("[test_controls] godot ", Engine.get_version_info()["string"])
-	native = ClassDB.instantiate("RaceNative")
+	if "--gd" in OS.get_cmdline_user_args():
+		print("[test] backend = GDScript fallback (race_native_gd.gd)")
+		native = load("res://scripts/race_native_gd.gd").new()
+	else:
+		native = ClassDB.instantiate("RaceNative")
 	root.add_child(native)
 	native.wall_hit.connect(_on_wall)
 	native.off_track_changed.connect(_on_off)

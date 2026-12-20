@@ -12,6 +12,7 @@ const WHEEL_R := 0.362
 const UiScript := preload("res://scripts/ui.gd")
 
 var native: Node
+var native_backend := "rust"   # "rust" (gdext) or "gdscript" (web fallback)
 var car: Node3D
 var car_body: MeshInstance3D
 var wheels := {}
@@ -265,11 +266,15 @@ func _setup_camera() -> void:
 
 
 func _setup_native() -> void:
-	if not ClassDB.class_exists("RaceNative"):
-		push_error("[main] RaceNative class missing — gdextension not loaded? Run Godot --import first.")
-		get_tree().quit(1)
-		return
-	native = ClassDB.instantiate("RaceNative")
+	if ClassDB.class_exists("RaceNative"):
+		native = ClassDB.instantiate("RaceNative")
+		native_backend = "rust"
+	else:
+		# Web exports cannot load the desktop gdext dylib: use the GDScript port
+		# of the same simulation (scripts/race_native_gd.gd). Desktop keeps Rust.
+		print("[main] RaceNative gdext not registered — using GDScript fallback (web build)")
+		native = load("res://scripts/race_native_gd.gd").new()
+		native_backend = "gdscript"
 	native.name = "RaceNative"
 	add_child(native)
 	native.race_started.connect(_on_race_started)

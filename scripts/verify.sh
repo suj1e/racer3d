@@ -23,4 +23,14 @@ echo "== test_race: autopilot 3-lap race, lap timing, no wall hits =="
 grep -E '^(Godot Engine|Initialize godot-rust|\[test_race\]|\[racer3d-native\] (RaceNative ready|LAP|RACE))' docs/test_race.log || true
 grep -q 'RESULT ok=true' docs/test_race.log
 
+if [ "${1:-}" = "--with-gd" ]; then
+  echo "== GDScript fallback (Web backend) parity tests =="
+  "$GODOT" --headless --path . --script scripts/test_controls.gd -- --gd > docs/test_controls_gd.log 2>&1 || true
+  grep -E '^\[test_controls\]' docs/test_controls_gd.log || true
+  grep -q 'RESULT ok=true' docs/test_controls_gd.log
+  "$GODOT" --headless --path . --script scripts/test_race.gd -- --gd > docs/test_race_gd.log 2>&1 || true
+  grep -E '^\[test_race\] (RESULT|lap_times)' docs/test_race_gd.log || true
+  grep -q 'RESULT ok=true' docs/test_race_gd.log
+fi
+
 echo "ALL CHECKS PASSED"

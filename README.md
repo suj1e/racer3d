@@ -8,6 +8,8 @@ A small, complete 3D racing-game prototype built end-to-end with three tools:
 
 You drive a yellow GT3-style car for **3 laps** of the **584.8 m, 8-turn RACER3D Raceway**, with a grandstand, pit lane, timing tower, tyre walls, kerbs, floodlights and hills.
 
+**Play in the browser:** https://racer3d.fun (custom domain, GitHub Pages) · https://suj1e.github.io/racer3d/ (redirects to the custom domain). The Web build runs entirely in WebGL2 and uses a GDScript port of the native simulation — see [Web version](#web-version-github-pages).
+
 ![RACER3D hero render](renders/car_hero_front.png)
 
 ---
@@ -32,6 +34,33 @@ cd rust && cargo build --release && cd ..                                       
 ```
 
 > The `macos.debug`/`macos.release` entries of `racer3d_native.gdextension` both point at `rust/target/release/libracer3d_native.dylib`. The committed `.gdextension` also lists Windows/Linux paths (`cargo build --release` on those hosts) but only macOS has been built and verified here.
+
+### Web version (GitHub Pages)
+
+- **URL:** https://racer3d.fun (custom domain `racer3d.fun`, set on the repo's Pages site) · https://suj1e.github.io/racer3d/ (project Pages URL; once a custom domain is set, GitHub redirects it to `racer3d.fun`).
+- **Deployment:** `.github/workflows/pages.yml` runs on every push to `main` (and on manual dispatch): installs Godot 4.8 + Web export templates on the runner, runs `--import`, exports the **Web** preset (`export_presets.cfg`, single-threaded, `gl_compatibility` renderer override for web), copies `CNAME` (`racer3d.fun`) into the artifact and deploys with `actions/deploy-pages`. The Pages site is configured as **Source: GitHub Actions** (`build_type=workflow`); the workflow needs no Rust build.
+- **Browser runtime:** `RaceNative` (gdext dylib) cannot load in a browser. godot-rust 0.5.6 only offers an experimental `experimental-wasm-nothreads` feature and would need an Emscripten toolchain, so the Web build uses **`scripts/race_native_gd.gd`** — a line-for-line GDScript port of `rust/src/lib.rs` (same engine/brake/grip model, barrier collision, lap timing, autopilot, signals and getters, sharing the generated `scripts/track_data.gd`). `scripts/main.gd` picks Rust whenever `ClassDB.class_exists("RaceNative")` is true (desktop), otherwise the GDScript node. **Desktop still runs the Rust dylib.**
+- **Parity:** `test_controls.gd -- --gd` and `test_race.gd -- --gd` produce identical numbers to the Rust runs (133.4 km/h, handbrake 3.33 vs 1.52 m/s, wall 14.3 m/s → 73.2 → 90.4 km/h; race 84.075 s, best 27.808 s, steps 10,244). In-browser telemetry runs in real time.
+- **Cost:** first load fetches `index.wasm` (~32 MB) + `index.pck` (~37 MB); no SharedArrayBuffer / COOP-COEP headers required (single-threaded).
+- **Local Web export + browser test:**
+
+  ```bash
+  /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --export-release Web web/index.html
+  (cd web && python3 -m http.server 8123 --bind 127.0.0.1 &)
+  node tools/web_smoke.mjs http://127.0.0.1:8123/ docs/web_checks
+  ```
+
+  `tools/web_smoke.mjs` drives headless Chrome over CDP: load → screenshot menu → click START RACE → countdown → hold `W` (manual driving, verifies speed > 60 km/h) → `P` autopilot → `C` hood camera → 3 laps → results → `R` restart, collecting console errors. Results: `docs/web_checks/web_summary.json` (`ok: true`, `errors: 0`), transcript `docs/web_checks/web_console.log`, 7 screenshots.
+
+- **Custom domain DNS (must be configured at the registrar — not yet done):** `racer3d.fun` is registered at Alibaba Cloud / HiChina (`dns15.hichina.com`, `dns16.hichina.com`); at the time of writing the registry shows `clientHold` + `addPeriod` and the zone has no A/AAAA records, so the domain does not resolve. Configure in the HiChina DNS console (and complete any real-name / email verification that is holding the domain):
+
+  | Type | Host | Value |
+  | --- | --- | --- |
+  | A | `@` | `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` |
+  | AAAA | `@` | `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153` |
+  | CNAME (optional) | `www` | `suj1e.github.io` |
+
+  Once DNS resolves, GitHub Pages issues the TLS certificate automatically (then "Enforce HTTPS" / `https_enforced=true` can be enabled in Pages settings). `CNAME` in the repo root and the Pages custom-domain field are already set to `racer3d.fun`.
 
 ### Controls
 
@@ -107,8 +136,13 @@ racer3d/
 │   │                           countdown lights, GO, results)
 │   ├── test_race.gd            headless 3-lap autopilot race test
 │   ├── test_controls.gd        headless manual physics test (throttle/steer/handbrake/brake/wall)
+│   ├── race_native_gd.gd       GDScript port of the Rust RaceNative (used by the Web build)
+│   ├── track_data.gd           generated centreline for the GDScript fallback (same source)
 │   ├── build_assets.sh         regenerate textures, GLBs, .blend and renders with Blender
-│   └── verify.sh               rebuild Rust + import + run both headless tests
+│   └── verify.sh               rebuild Rust + import + run both headless tests (--with-gd adds fallback parity tests)
+├── export_presets.cfg          Godot export presets (Web: single-threaded, GL Compatibility, gdext excluded)
+├── CNAME                       racer3d.fun (custom domain for GitHub Pages)
+├── .github/workflows/pages.yml CI: Godot 4.8 Web export -> GitHub Pages (Actions)
 ├── rust/                       gdext crate `racer3d_native` (Cargo.toml, Cargo.lock, src/)
 │   ├── src/lib.rs              RaceNative class: physics, collisions, timing, autopilot, signals
 │   └── src/track_data.rs       generated centreline (585 points) from blender/track_def.py
@@ -124,10 +158,11 @@ racer3d/
 │   ├── models/car.glb, track.glb
 │   ├── textures/               generated PBR maps (albedo/normal/roughness), decals
 │   └── fonts/                  DINCondensedBold.ttf, DINAlternateBold.ttf, AndaleMono.ttf
-├── tools/gen_track_data.py     track_def.py -> rust/src/track_data.rs
+├── tools/gen_track_data.py     track_def.py -> rust/src/track_data.rs + scripts/track_data.gd
+├── tools/web_smoke.mjs         headless-Chrome CDP end-to-end test of the exported Web build
 ├── renders/                    EEVEE beauty renders (car, track)
 ├── screenshots/                actual gameplay screenshots (9)
-├── docs/                       REPORT.md + captured verification logs
+├── docs/                       REPORT.md + captured verification logs + web_checks/ (browser run)
 └── LICENSE (MIT)
 ```
 
@@ -202,6 +237,9 @@ Environment used: macOS arm64, Godot `4.8.stable.official.6b1d9928d`, Blender `5
 | Windowed run with 9 screenshots | `Godot --path . --resolution 1280x720 -- --shots=.../screenshots` | 9 PNGs, `DONE (9 screenshots) total=84.075 best=27.808 wall_hits=0`, exit 0, no errors | `docs/screenshots_run.log` |
 | Headless main-scene smoke (`--demo`) | `Godot --headless --path . --quit-after 1400 -- --demo` | countdown, GO, line crossing, `race_started` signal; no errors | `docs/demo_headless.log` |
 | One-command re-check | `./scripts/verify.sh` | rebuilds dylib, re-imports, runs both tests, greps `RESULT ok=true` | — |
+| GDScript fallback parity (Web backend) | `Godot --headless --path . --script scripts/test_controls.gd -- --gd` / `test_race.gd -- --gd` (or `./scripts/verify.sh --with-gd`) | **ok=true**, byte-identical metrics to the Rust runs (84.075 s / 27.808 s / 10,244 steps; 133.4 km/h; 3.33 vs 1.52 m/s; 73.2 → 90.4 km/h) | `docs/test_race_gd.log`, `docs/test_controls_gd.log` |
+| Web build in real browser (local, headless Chrome + CDP) | `node tools/web_smoke.mjs http://127.0.0.1:8123/ docs/web_checks` | **ok: true**, 0 JS errors, 0 failed requests; menu → click START → countdown → hold `W` manual 137.5 km/h → `P` autopilot 3 laps in 83.775 s (best 27.808 s, 0 wall hits) → `C` hood cam → results 1:23.767 → `R` restart; 7 screenshots | `docs/web_checks/` |
+| GitHub Pages deploy | push to `main` → Actions "Deploy Web build to GitHub Pages" | see below / `docs/REPORT.md` | — |
 
 Screenshot-run timeline confirming correct order now: `[main] GO` → 02 screenshot (0 km/h, N, lap 0) → `START/FINISH crossed at speed 50.6 km/h -> lap 1/3 timing started` → later shots.
 
@@ -235,6 +273,7 @@ The first asset import and the `.glb` extraction steps create `.godot/` and `ass
 - **Blender renders are EEVEE** (with ray-traced reflections enabled), sun + custom sky gradient; no HDRI/Cycles final renders. Environments (hills, trees, grandstand spectators) are deliberately stylised and lower-detail than the hero car.
 - **UI fonts** are macOS system fonts (DIN family + Andale Mono) bundled into `assets/fonts/`; they are not redistributable for commercial use — fine for this prototype, replace them for distribution.
 - Screenshot run was done windowed on a real Metal device; the headless test compares simulated numbers, not pixels.
+- **Web build** uses the GDScript fallback under the Compatibility (WebGL2) renderer: no SSAO / screen-space AA (not available there), softer shadows and slightly flatter clearcoat than the desktop Forward+ build; same gameplay, physics numbers and UI. It downloads ~70 MB on first load. The desktop build is unchanged (Rust gdext, Forward+). Custom-domain TLS cannot be issued until `racer3d.fun` DNS points at GitHub Pages.
 
 ## License
 

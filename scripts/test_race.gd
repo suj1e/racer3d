@@ -12,7 +12,11 @@ var max_frames := 120 * 150  # 150 s of simulated time at 120 Hz
 
 func _initialize():
     print("[test_race] godot ", Engine.get_version_info()["string"])
-    native = ClassDB.instantiate("RaceNative")
+    if "--gd" in OS.get_cmdline_user_args():
+        print("[test] backend = GDScript fallback (race_native_gd.gd)")
+        native = load("res://scripts/race_native_gd.gd").new()
+    else:
+        native = ClassDB.instantiate("RaceNative")
     root.add_child(native)
     native.lap_completed.connect(_on_lap)
     native.race_finished.connect(_on_finish)

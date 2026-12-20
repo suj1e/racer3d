@@ -102,4 +102,3 @@ Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 [test_race] signal race_finished total=84.075 best=27.808
 [test_race] RESULT ok=true finished=true laps=3 wall_hits=0 offroad_events=0 physics_steps=10244 total=84.075 best=27.808
 [test_race] lap_times=[28.458, 27.808, 27.808] helper=racer3d_native 0.1.0 | gdext godot 0.5.6 | godot 4.8-stable (official)
-EXIT=0

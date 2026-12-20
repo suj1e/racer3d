@@ -1,0 +1,75 @@
+{
+  "url": "http://127.0.0.1:8123/",
+  "chrome": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "startedAt": "2026-12-20T12:44:09.432Z",
+  "ok": true,
+  "checks": {
+    "ready": true,
+    "gdscript_fallback": true,
+    "click_start": true,
+    "manual_drive": {
+      "telemetry_lines": 11,
+      "max_speed_kmh": 137.5
+    },
+    "timing_started": true,
+    "autopilot_toggle": true,
+    "camera_toggle": true,
+    "race_finished": "[racer3d-gd] RACE FINISHED: 3 laps in 83.775s, best lap 27.808s, wall hits 0",
+    "restart_key": true
+  },
+  "shots": [
+    {
+      "file": "/Users/sujie/herdr-worker/racer3d/racer3d/docs/web_checks/web_01_menu.png",
+      "bytes": 751263
+    },
+    {
+      "file": "/Users/sujie/herdr-worker/racer3d/racer3d/docs/web_checks/web_02_countdown.png",
+      "bytes": 1034699
+    },
+    {
+      "file": "/Users/sujie/herdr-worker/racer3d/racer3d/docs/web_checks/web_03_manual_drive.png",
+      "bytes": 993205
+    },
+    {
+      "file": "/Users/sujie/herdr-worker/racer3d/racer3d/docs/web_checks/web_04_hoodcam.png",
+      "bytes": 546507
+    },
+    {
+      "file": "/Users/sujie/herdr-worker/racer3d/racer3d/docs/web_checks/web_05_lap3.png",
+      "bytes": 932749
+    },
+    {
+      "file": "/Users/sujie/herdr-worker/racer3d/racer3d/docs/web_checks/web_06_results.png",
+      "bytes": 805583
+    },
+    {
+      "file": "/Users/sujie/herdr-worker/racer3d/racer3d/docs/web_checks/web_07_restart_countdown.png",
+      "bytes": 1033993
+    }
+  ],
+  "errors": [],
+  "netFailures": [],
+  "chrome_pid": 9074,
+  "t_navigate": "   0.58",
+  "t_ready": "   1.80",
+  "backend": "[racer3d-gd] RaceNative (GDScript web fallback) ready | Godot 4.8-stable (official) | circuit 584.79 m, 585 centreline points, 120 physics ticks/s",
+  "godot": "",
+  "page": {
+    "canvas": true,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 720
+    },
+    "inner": [
+      1280,
+      720
+    ],
+    "dpr": 1,
+    "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36"
+  },
+  "t_go": "   9.62",
+  "t_finish": "  94.83",
+  "finishedAt": "2026-12-20T12:45:49.818Z"
+}
