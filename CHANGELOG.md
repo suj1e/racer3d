@@ -4,6 +4,8 @@ All notable changes to RACER3D (GT Sprint). Version rule: `0.1.x`; single source
 
 ## [0.1.1] — 2026-12-21
 
+Release: https://github.com/suj1e/racer3d/releases/tag/v0.1.1 (tag `v0.1.1`, commit `752ecb8`, desktop release run [50732975576](https://github.com/suj1e/racer3d/actions/runs/50732975576), Pages run [50732971136](https://github.com/suj1e/racer3d/actions/runs/50732971136)). Desktop assets (SHA-256 verified): `RACER3D-0.1.1-macos-universal.dmg` 108,030,045 B `cf16bb37…` · `RACER3D-0.1.1-windows-x64-setup.exe` 69,370,435 B `13cf4f9c…` · `RACER3D-0.1.1-linux-x86_64.AppImage` 70,228,472 B `23ce92be…`.
+
 ### Added
 
 - **Detailed procedural forest** — `blender/build_trees.py` authors 8 tree/shrub prototypes into `assets/models/trees.glb` (tapered bent trunks, root flare/buttress roots, primary/secondary/tertiary branches, lumpy canopy cores, crossed leaf-sprig cards); `tools/gen_tree_textures.py` generates tiling bark albedo/normal/roughness, birch bark, foliage core and a 4×4 RGBA leaf-sprig atlas; `scripts/trees.gd` scatters 227 near trees/bushes + 190 distant forest trees as chunked MultiMeshes with per-instance yaw, non-uniform scale, height variation and tint.
