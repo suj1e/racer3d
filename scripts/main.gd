@@ -10,6 +10,7 @@ const COUNTDOWN_INTERVAL := 0.52
 const GO_TIME := 3.35
 const WHEEL_R := 0.362
 const UiScript := preload("res://scripts/ui.gd")
+const TreesScript := preload("res://scripts/trees.gd")
 
 var native: Node
 var native_backend := "rust"   # "rust" (gdext) or "gdscript" (web fallback)
@@ -22,6 +23,7 @@ var ui: Control
 var env: Environment
 var sun: DirectionalLight3D
 var fill_light: DirectionalLight3D
+var trees: Node3D
 
 var state := "menu"          # menu | countdown | racing | finished
 var total_laps := TOTAL_LAPS
@@ -57,6 +59,7 @@ func _ready() -> void:
 	_parse_args()
 	_setup_environment()
 	_setup_track()
+	_setup_trees()
 	_setup_car()
 	_setup_camera()
 	_setup_native()
@@ -182,6 +185,13 @@ func _setup_track() -> void:
 					mat.render_priority = 1
 					mat.roughness = 0.9
 	print("[main] track loaded: %d mesh instance(s), %d children" % [meshes, track.get_child_count()])
+
+
+func _setup_trees() -> void:
+	trees = TreesScript.new()
+	trees.name = "Trees"
+	add_child(trees)
+	trees.build(0)
 
 
 func _setup_car() -> void:

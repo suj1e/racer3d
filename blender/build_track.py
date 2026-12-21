@@ -71,10 +71,6 @@ def build_track_materials():
     M("SignRed", base=(0.62, 0.06, 0.04), base_is_srgb=True, rough=0.45)
     M("LampGlow", base=(1.0, 0.95, 0.85), base_is_srgb=True, rough=0.3, emission=(1.0, 0.92, 0.78), emission_strength=2.2)
     M("StartLightRed", base=(0.5, 0.02, 0.015), base_is_srgb=True, rough=0.15, emission=(1.0, 0.05, 0.03), emission_strength=2.4)
-    M("TreeTrunk", base=(0.15, 0.10, 0.065), base_is_srgb=True, rough=0.92)
-    M("FoliageDark", base=(0.075, 0.125, 0.04), base_is_srgb=True, rough=0.88)
-    M("FoliageMid", base=(0.12, 0.18, 0.055), base_is_srgb=True, rough=0.86)
-    M("FoliageOlive", base=(0.20, 0.23, 0.075), base_is_srgb=True, rough=0.88)
     M("Hill", base=(0.20, 0.255, 0.16), base_is_srgb=True, rough=0.96)
     for nm, col in (("SeatRed", (0.60, 0.07, 0.055)), ("SeatYellow", (0.86, 0.60, 0.04)),
                     ("SeatWhite", (0.80, 0.79, 0.74)), ("SeatGrey", (0.33, 0.34, 0.36)),
@@ -591,99 +587,9 @@ def build_floodlights():
 
 # --------------------------------------------------------------------------- trees, hills, ground
 
-def add_tree(x, y, scale, kind, rng, foliage_mat):
-    trunk_h = (2.4 + rng.random() * 1.2) * scale
-    # trunk
-    bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=8, radius1=0.20 * scale, radius2=0.11 * scale, depth=trunk_h,
-                          matrix=Matrix.Translation((x, y, trunk_h * 0.5)))
-    bc.finalize_bm(bm, "TreeTrunk", [bc.MATS["TreeTrunk"]], sharp_angle=60, register=True)
-    # foliage blobs
-    blobs = []
-    if kind == 0:  # broad oak / maple
-        for k in range(5):
-            a = rng.random() * 2 * pi
-            r = rng.random() * 1.1 * scale
-            blobs.append((x + r * cos(a), y + r * sin(a), trunk_h + (0.7 + rng.random() * 1.5) * scale, (1.5 + rng.random() * 0.9) * scale))
-        blobs.append((x, y, trunk_h + 2.5 * scale, 2.1 * scale))
-    elif kind == 1:  # cypress / poplar (tall narrow)
-        for k in range(4):
-            blobs.append((x + (rng.random() - 0.5) * 0.25 * scale, y + (rng.random() - 0.5) * 0.25 * scale, trunk_h + (0.8 + k * 1.35) * scale, (1.05 - k * 0.16) * scale))
-    else:  # cluster of small trees
-        for k in range(3):
-            a = rng.random() * 2 * pi
-            r = rng.random() * 1.2 * scale
-            blobs.append((x + r * cos(a), y + r * sin(a), trunk_h + (0.4 + rng.random() * 0.7) * scale, (1.15 + rng.random() * 0.5) * scale))
-    for (bx, by, bz, br) in blobs:
-        bm = bmesh.new()
-        ret = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
-        for v in bm.verts:
-            p = v.co.copy()
-            v.co.x *= br * 1.05
-            v.co.y *= br * 1.05
-            v.co.z *= br * 0.82
-            # organic lumpiness
-            n = noise.noise(Vector((p.x * 1.3 + bx * 0.3, p.y * 1.3 + by * 0.3, p.z * 1.3 + bz * 0.2)))
-            v.co += p * (0.20 * n)
-            v.co += Vector((bx, by, bz))
-        bc.finalize_bm(bm, "Foliage", [bc.MATS[foliage_mat]], sharp_angle=80, box_uv_scale=2.0, register=True)
-
-
-def build_trees():
-    rng = random.Random(2026)
-    placed = []
-
-    def try_place(x, y, min_d):
-        return all((px - x) ** 2 + (py - y) ** 2 > min_d ** 2 for px, py in placed)
-
-    def valid(x, y):
-        # distance to circuit centreline
-        best = 1e9
-        for i in range(0, len(td.SEGMENTS) * 0 + 585, 3):
-            s = i * L / 585.0
-            c = bp(s, 0.0, 0.0)
-            d = (c.x - x) ** 2 + (c.y - y) ** 2
-            if d < best:
-                best = d
-        if best < 16.5 ** 2:
-            return False
-        # pit complex / grandstand exclusion
-        if -66 < x < 62 and -30 < y < -7:
-            return False
-        if -64 < x < 52 and 6 < y < 34:
-            return False
-        if 42 < x < 60 and -26 < y < 25:
-            return False
-        return True
-
-    # infield trees (south of the start straight, inside the loop)
-    infield_regions = [(8, 105, -76, -33), (60, 112, -34, -18), (-42, 0, -56, -30), (20, 92, -88, -80)]
-    for i in range(70):
-        x = rng.uniform(-140, 200)
-        y = rng.uniform(-135, 115)
-        if not valid(x, y):
-            continue
-        if not try_place(x, y, 6.5):
-            continue
-        placed.append((x, y))
-        kind = rng.choice([0, 0, 1, 2])
-        fm = rng.choice(["FoliageDark", "FoliageMid", "FoliageMid", "FoliageOlive"])
-        add_tree(x, y, rng.uniform(0.9, 1.55), kind, rng, fm)
-        if len(placed) >= 52:
-            break
-    # denser clumps in the infield
-    for reg in infield_regions:
-        x0, x1, y0, y1 = reg
-        for i in range(10):
-            x = rng.uniform(x0, x1)
-            y = rng.uniform(y0, y1)
-            if not valid(x, y) or not try_place(x, y, 5.5):
-                continue
-            placed.append((x, y))
-            kind = rng.choice([0, 1, 2])
-            fm = rng.choice(["FoliageDark", "FoliageMid", "FoliageOlive"])
-            add_tree(x, y, rng.uniform(0.8, 1.3), kind, rng, fm)
-    print("[track] trees:", len(placed))
+# Trees are no longer baked into the static track mesh: blender/build_trees.py
+# exports detailed tree prototypes and scripts/trees.gd scatters them as
+# chunked MultiMeshes (better silhouettes + mobile performance).
 
 
 def build_hills():
@@ -756,7 +662,6 @@ def main():
     build_grandstand()
     build_floodlights()
     build_hills()
-    build_trees()
 
     # join everything into one static world mesh
     valid = []

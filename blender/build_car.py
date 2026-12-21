@@ -26,9 +26,17 @@ MODELS = os.path.join(ROOT, "assets", "models")
 os.makedirs(MODELS, exist_ok=True)
 sys.path.insert(0, HERE)
 
-FONT_DIN = "/System/Library/Fonts/Supplemental/DIN Condensed Bold.ttf"
-FONT_DIN_ALT = "/System/Library/Fonts/Supplemental/DIN Alternate Bold.ttf"
-FONT_AVENIR_COND = "/System/Library/Fonts/Avenir Next Condensed.ttc"
+def _font_path(bundled, mac_path):
+    """Prefer the repo-bundled font so asset builds also run on Windows/Linux."""
+    local = os.path.join(ROOT, "assets", "fonts", bundled)
+    if os.path.exists(local):
+        return local
+    return mac_path
+
+
+FONT_DIN = _font_path("DINCondensedBold.ttf", "/System/Library/Fonts/Supplemental/DIN Condensed Bold.ttf")
+FONT_DIN_ALT = _font_path("DINAlternateBold.ttf", "/System/Library/Fonts/Supplemental/DIN Alternate Bold.ttf")
+FONT_AVENIR_COND = _font_path("DINCondensedBold.ttf", "/System/Library/Fonts/Avenir Next Condensed.ttc")
 
 # --------------------------------------------------------------------------- geometry constants
 Y_REAR, Y_FRONT = -2.27, 2.27
