@@ -11,6 +11,7 @@ const GO_TIME := 3.35
 const WHEEL_R := 0.362
 const UiScript := preload("res://scripts/ui.gd")
 const TreesScript := preload("res://scripts/trees.gd")
+const AudioScript := preload("res://scripts/audio.gd")
 
 var native: Node
 var native_backend := "rust"   # "rust" (gdext) or "gdscript" (web fallback)
@@ -24,11 +25,13 @@ var env: Environment
 var sun: DirectionalLight3D
 var fill_light: DirectionalLight3D
 var trees: Node3D
+var audio: Node
 
 var state := "menu"          # menu | countdown | racing | finished
 var total_laps := TOTAL_LAPS
 var countdown_t := 0.0
 var lights_on := 0
+var lights_prev := 0
 var go_flash := 0.0
 
 # camera state
@@ -54,19 +57,45 @@ var shot_busy := false
 var shot_count := 0
 var shot_go_pending := false
 
+# display / quality / mobile
+const SETTINGS_PATH := "user://racer3d_settings.cfg"
+const QUALITY_AUTO := 0
+const QUALITY_HIGH := 1
+const QUALITY_MEDIUM := 2
+const QUALITY_LOW := 3
+const QUALITY_ACTIVE_NAMES := ["HIGH", "MED", "LOW"]
+var quality_pref := QUALITY_AUTO      # auto/high/medium/low preference
+var quality_level := 0                # resolved: 0 high, 1 medium, 2 low
+var touch_pref := "auto"              # auto | on | off
+var touch_active := false
+var touch_detected := false
+var touch_steer := 0.0
+var touch_throttle := 0.0
+var touch_brake := 0.0
+var touch_handbrake := false
+var arg_quality := ""
+var arg_touch := ""
+var window_fullscreen := false
+
 
 func _ready() -> void:
 	_parse_args()
+	_load_display_settings()
 	_setup_environment()
 	_setup_track()
 	_setup_trees()
 	_setup_car()
 	_setup_camera()
 	_setup_native()
+	_setup_audio()
 	_setup_ui()
+	_apply_quality()
+	_update_content_scale()
+	get_viewport().size_changed.connect(_on_viewport_size_changed)
 	total_laps = arg_laps
 	_go_menu_state()
-	print("[main] Racer3D ready | state=menu | laps=%d | demo=%s | shots=%s" % [total_laps, str(arg_demo), arg_shots])
+	print("[main] Racer3D ready | state=menu | laps=%d | demo=%s | shots=%s | backend=%s | quality=%s | touch=%s" % [
+		total_laps, str(arg_demo), arg_shots, native_backend, quality_label(), str(touch_active)])
 	if arg_demo and arg_shots == "":
 		# attract / headless demo mode: jump straight onto the grid and race with the native autopilot
 		call_deferred("start_race", true)
@@ -80,6 +109,12 @@ func _parse_args() -> void:
 			arg_shots = a.substr(8)
 		elif a.begins_with("--laps="):
 			arg_laps = clampi(int(a.substr(7)), 1, 9)
+		elif a.begins_with("--quality="):
+			arg_quality = a.substr(10).to_lower()
+		elif a == "--touch":
+			arg_touch = "on"
+		elif a == "--no-touch":
+			arg_touch = "off"
 
 
 # --------------------------------------------------------------------------- world setup
@@ -191,7 +226,7 @@ func _setup_trees() -> void:
 	trees = TreesScript.new()
 	trees.name = "Trees"
 	add_child(trees)
-	trees.build(0)
+	trees.build(quality_level)
 
 
 func _setup_car() -> void:
@@ -265,6 +300,230 @@ func _tune_car_materials() -> void:
 			mesh.surface_set_material(i, mat)
 
 
+# --------------------------------------------------------------------------- display, quality, mobile
+
+func _font_fallback_marker() -> void:
+	pass
+
+
+func _detect_touch() -> bool:
+	if OS.has_feature("mobile"):
+		return true
+	if OS.has_feature("web"):
+		# Use primary-pointer + mobile-UA heuristics rather than maxTouchPoints alone:
+		# desktop Chrome on touch laptops (and headless Chrome) report touch points
+		# even when the primary pointer is a mouse.
+		var coarse = JavaScriptBridge.eval("(() => { try { return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (e) { return false; } })()")
+		var mobile_ua = JavaScriptBridge.eval("(() => { try { return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ''); } catch (e) { return false; } })()")
+		var max_touch = int(JavaScriptBridge.eval("(() => { try { return navigator.maxTouchPoints || 0; } catch (e) { return 0; } })()"))
+		var is_touch: bool = bool(coarse) or (bool(mobile_ua) and max_touch > 0)
+		print("[display] web touch probe: pointer_coarse=%s mobile_ua=%s max_touch=%d -> %s" % [str(bool(coarse)), str(bool(mobile_ua)), max_touch, str(is_touch)])
+		return is_touch
+	if DisplayServer.is_touchscreen_available():
+		return true
+	return false
+
+
+func _parse_quality_arg(v: String) -> int:
+	match v:
+		"auto": return QUALITY_AUTO
+		"high": return QUALITY_HIGH
+		"medium", "med": return QUALITY_MEDIUM
+		"low": return QUALITY_LOW
+	return -1
+
+
+func _load_display_settings() -> void:
+	var cfg := ConfigFile.new()
+	var err := cfg.load(SETTINGS_PATH)
+	if err == OK:
+		quality_pref = int(cfg.get_value("display", "quality", QUALITY_AUTO))
+		touch_pref = str(cfg.get_value("display", "touch", "auto"))
+		print("[display] settings loaded from %s: quality_pref=%d touch_pref=%s" % [SETTINGS_PATH, quality_pref, touch_pref])
+	if arg_quality != "":
+		var q := _parse_quality_arg(arg_quality)
+		if q >= 0:
+			quality_pref = q
+	elif OS.has_feature("web"):
+		# allow URL query overrides for web builds: ?quality=low&touch=on
+		var qs := str(JavaScriptBridge.eval("(function(){try{var p=new URLSearchParams(window.location.search);return p.get('quality')||'';}catch(e){return '';}})()")) if OS.has_feature("web") else ""
+		if qs != "":
+			var q2 := _parse_quality_arg(qs.to_lower())
+			if q2 >= 0:
+				quality_pref = q2
+	if arg_touch != "":
+		touch_pref = arg_touch
+	elif OS.has_feature("web"):
+		var ts := str(JavaScriptBridge.eval("(function(){try{var p=new URLSearchParams(window.location.search);return p.get('touch')||'';}catch(e){return '';}})()"))
+		if ts == "on" or ts == "off" or ts == "auto":
+			touch_pref = ts
+	if touch_pref != "auto" and touch_pref != "on" and touch_pref != "off":
+		touch_pref = "auto"
+	touch_detected = _detect_touch()
+	_refresh_touch_active()
+	quality_level = _resolve_quality()
+	print("[display] touch_detected=%s touch_pref=%s touch_active=%s quality_pref=%s active=%s" % [
+		str(touch_detected), touch_pref, str(touch_active), _pref_name(quality_pref), QUALITY_ACTIVE_NAMES[quality_level]])
+
+
+func _pref_name(pref: int) -> String:
+	return ["AUTO", "HIGH", "MEDIUM", "LOW"][clampi(pref, 0, 3)]
+
+
+func _resolve_quality() -> int:
+	if quality_pref == QUALITY_HIGH:
+		return 0
+	if quality_pref == QUALITY_MEDIUM:
+		return 1
+	if quality_pref == QUALITY_LOW:
+		return 2
+	# auto: phones / touch-capable web -> low; other web (desktop browser) -> medium; native desktop -> high
+	if OS.has_feature("mobile") or (OS.has_feature("web") and (touch_detected or touch_active)):
+		return 2
+	if OS.has_feature("web"):
+		return 1
+	return 0
+
+
+func _refresh_touch_active() -> void:
+	match touch_pref:
+		"on": touch_active = true
+		"off": touch_active = false
+		_: touch_active = touch_detected
+
+
+func notify_touch_used() -> void:
+	if not touch_detected:
+		touch_detected = true
+	if touch_pref == "auto" and not touch_active:
+		touch_active = true
+		print("[display] touch input detected -> touch controls enabled")
+		if ui != null:
+			ui.queue_redraw()
+
+
+func _save_display_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH)
+	cfg.set_value("display", "quality", quality_pref)
+	cfg.set_value("display", "touch", touch_pref)
+	var err := cfg.save(SETTINGS_PATH)
+	if err != OK:
+		push_warning("[display] could not save settings (err %d)" % err)
+
+
+func quality_label() -> String:
+	if quality_pref == QUALITY_AUTO:
+		return "AUTO:" + QUALITY_ACTIVE_NAMES[quality_level]
+	return QUALITY_ACTIVE_NAMES[quality_pref - 1]
+
+
+func touch_pref_label() -> String:
+	return touch_pref.to_upper()
+
+
+func cycle_quality() -> void:
+	quality_pref = (quality_pref + 1) % 4
+	quality_level = _resolve_quality()
+	_apply_quality()
+	_save_display_settings()
+	print("[quality] pref=%s active=%s" % [_pref_name(quality_pref), QUALITY_ACTIVE_NAMES[quality_level]])
+
+
+func set_quality_pref(pref: int) -> void:
+	quality_pref = clampi(pref, 0, 3)
+	quality_level = _resolve_quality()
+	_apply_quality()
+	_save_display_settings()
+	print("[quality] pref=%s active=%s" % [_pref_name(quality_pref), QUALITY_ACTIVE_NAMES[quality_level]])
+
+
+func cycle_touch_pref() -> void:
+	match touch_pref:
+		"auto": touch_pref = "on"
+		"on": touch_pref = "off"
+		_: touch_pref = "auto"
+	_refresh_touch_active()
+	if not touch_active:
+		touch_steer = 0.0
+		touch_throttle = 0.0
+		touch_brake = 0.0
+		touch_handbrake = false
+		if ui != null:
+			ui.reset_touch()
+	_save_display_settings()
+	print("[display] touch_pref=%s touch_active=%s" % [touch_pref, str(touch_active)])
+
+
+func _apply_quality() -> void:
+	var high := quality_level == 0
+	var medium := quality_level == 1
+	var low := quality_level >= 2
+	if env != null:
+		env.ssao_enabled = high
+		env.glow_enabled = not low
+		env.ssao_radius = 1.6 if high else 1.2
+		env.ssao_intensity = 2.0 if high else 1.4
+	if sun != null:
+		sun.shadow_enabled = not low
+		if high:
+			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+			sun.directional_shadow_max_distance = 260.0
+			sun.directional_shadow_split_1 = 0.06
+			sun.directional_shadow_split_2 = 0.17
+			sun.directional_shadow_split_3 = 0.42
+			sun.shadow_blur = 1.2
+			sun.light_angular_distance = 0.7
+		elif medium:
+			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+			sun.directional_shadow_max_distance = 165.0
+			sun.directional_shadow_split_1 = 0.12
+			sun.directional_shadow_split_2 = 0.30
+			sun.directional_shadow_split_3 = 0.65
+			sun.shadow_blur = 1.6
+			sun.light_angular_distance = 1.1
+		else:
+			sun.directional_shadow_max_distance = 100.0
+	RenderingServer.directional_shadow_atlas_set_size(4096 if high else (2048 if medium else 1024), true)
+	var vp := get_viewport()
+	if vp != null:
+		vp.msaa_3d = Viewport.MSAA_4X if high else (Viewport.MSAA_2X if medium else Viewport.MSAA_DISABLED)
+		vp.scaling_3d_scale = 1.0 if high else (0.84 if medium else 0.68)
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	if trees != null:
+		trees.set_quality(quality_level)
+	print("[quality] active=%s shadows=%s atlas=%d msaa=%d 3d_scale=%.2f far_trees=%s" % [
+		QUALITY_ACTIVE_NAMES[quality_level], str(sun != null and sun.shadow_enabled),
+		4096 if high else (2048 if medium else 1024), vp.msaa_3d if vp != null else -1,
+		vp.scaling_3d_scale if vp != null else -1.0, str(not low)])
+
+
+func _on_viewport_size_changed() -> void:
+	_update_content_scale()
+	if ui != null:
+		ui.queue_redraw()
+
+
+func _update_content_scale() -> void:
+	if not is_inside_tree():
+		return
+	var win := get_window()
+	if win == null:
+		return
+	var sz := win.size
+	if sz.x <= 0 or sz.y <= 0:
+		return
+	var portrait := sz.y > sz.x
+	var target := Vector2i(720, 1280) if portrait else Vector2i(1280, 720)
+	if win.content_scale_size != target:
+		win.content_scale_size = target
+		print("[display] content_scale_size=%s window=%s orientation=%s" % [str(target), str(sz), "portrait" if portrait else "landscape"])
+
+
+func toggle_touch_ui() -> void:
+	cycle_touch_pref()
+
+
 func _setup_camera() -> void:
 	cam = Camera3D.new()
 	cam.name = "ChaseCamera"
@@ -295,6 +554,13 @@ func _setup_native() -> void:
 	print("[main] native node: ", native.get_helper_version())
 
 
+func _setup_audio() -> void:
+	audio = AudioScript.new()
+	audio.main = self
+	audio.name = "Audio"
+	add_child(audio)
+
+
 func _setup_ui() -> void:
 	ui = UiScript.new()
 	ui.name = "UI"
@@ -306,7 +572,14 @@ func _setup_ui() -> void:
 
 func _go_menu_state() -> void:
 	state = "menu"
+	touch_steer = 0.0
+	touch_throttle = 0.0
+	touch_brake = 0.0
+	touch_handbrake = false
+	if ui != null:
+		ui.reset_touch()
 	lights_on = 0
+	lights_prev = 0
 	go_flash = 0.0
 	menu_t = 0.0
 	_sync_car_visuals(0.0)
@@ -329,8 +602,15 @@ func quit_game() -> void:
 
 func start_race(use_autopilot: bool) -> void:
 	state = "countdown"
+	touch_steer = 0.0
+	touch_throttle = 0.0
+	touch_brake = 0.0
+	touch_handbrake = false
+	if ui != null:
+		ui.reset_touch()
 	countdown_t = 0.0
 	lights_on = 0
+	lights_prev = 0
 	go_flash = 0.0
 	cam_mode = 0
 	cam_shake = 0.0
@@ -357,6 +637,11 @@ func _process(delta: float) -> void:
 			for i in range(5):
 				if countdown_t >= COUNTDOWN_START + i * COUNTDOWN_INTERVAL:
 					n_lit = i + 1
+			if n_lit > lights_prev:
+				for i in range(n_lit - lights_prev):
+					if audio != null:
+						audio.play_beep()
+				lights_prev = n_lit
 			lights_on = n_lit if countdown_t < GO_TIME else 0
 			if countdown_t >= GO_TIME:
 				state = "racing"
@@ -364,6 +649,8 @@ func _process(delta: float) -> void:
 				go_flash = 0.9
 				shot_go_pending = true
 				native.set_controls_locked(false)
+				if audio != null:
+					audio.play_go()
 				print("[main] GO")
 			_update_chase_camera(delta)
 		"racing":
@@ -395,9 +682,42 @@ func _physics_process(_delta: float) -> void:
 		if Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT):
 			steer -= 1.0
 		var hb := Input.is_physical_key_pressed(KEY_SPACE)
+		if touch_active:
+			throttle = maxf(throttle, touch_throttle)
+			brake = maxf(brake, touch_brake)
+			if absf(touch_steer) > 0.01:
+				steer = clampf(steer + touch_steer, -1.0, 1.0)
+			hb = hb or touch_handbrake
 		native.set_controls(throttle, brake, steer, hb)
 	else:
 		native.set_controls(0.0, 0.0, 0.0, false)
+
+
+func toggle_camera() -> void:
+	if state != "racing":
+		return
+	cam_mode = 1 - cam_mode
+	if cam_mode == 1:
+		_snap_hood_camera()
+	else:
+		_snap_chase_camera()
+	if audio != null:
+		audio.play_ui()
+	if ui != null:
+		ui.queue_redraw()
+
+
+func toggle_autopilot() -> void:
+	if state != "racing" and state != "countdown":
+		return
+	var ap: bool = not bool(native.is_autopilot())
+	native.set_autopilot(ap)
+	if ap:
+		native.set_controls(0.0, 0.0, 0.0, false)
+	if ui != null:
+		ui.show_banner("AUTOPILOT ON" if ap else "MANUAL CONTROL", Color("f2b100") if ap else Color("f0ece2"), 1.6)
+	if audio != null:
+		audio.play_ui()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -405,6 +725,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var k: int = event.physical_keycode
+		if k == KEY_M:
+			if audio != null:
+				audio.toggle_mute()
+				if ui != null:
+					ui.show_banner("SOUND MUTED" if audio.muted else "SOUND ON", Color("f2b100") if audio.muted else Color("f0ece2"), 1.4)
+				ui.queue_redraw()
+			return
+		if k == KEY_MINUS or k == KEY_KP_SUBTRACT or k == KEY_EQUAL or k == KEY_KP_ADD:
+			if audio != null:
+				audio.adjust_master(-1 if (k == KEY_MINUS or k == KEY_KP_SUBTRACT) else 1)
+				if ui != null:
+					ui.show_banner("VOLUME  %d%%" % int(round(audio.master_volume * 100.0)), Color("f0ece2"), 1.2)
+					ui.queue_redraw()
+			return
 		# UI menus first
 		if state == "menu" or state == "finished":
 			if ui.handle_key(event):
@@ -441,6 +775,8 @@ func _on_race_started() -> void:
 func _on_lap_completed(lap: int, lap_time: float, best_lap: float) -> void:
 	var is_best: bool = lap_time <= best_lap + 0.0005
 	print("[main] signal lap_completed lap=%d time=%.3f best=%.3f" % [lap, lap_time, best_lap])
+	if audio != null:
+		audio.play_lap()
 	var txt := "LAP %d  /  %s" % [lap, ui.fmt_time(lap_time)]
 	if is_best:
 		txt += "  /  BEST"
@@ -453,6 +789,12 @@ func _on_lap_completed(lap: int, lap_time: float, best_lap: float) -> void:
 
 func _on_race_finished(total_time: float, best_lap: float) -> void:
 	state = "finished"
+	touch_steer = 0.0
+	touch_throttle = 0.0
+	touch_brake = 0.0
+	touch_handbrake = false
+	if ui != null:
+		ui.reset_touch()
 	finish_t = 0.0
 	go_flash = 0.0
 	var cp := _car_pos()
@@ -461,10 +803,14 @@ func _on_race_finished(total_time: float, best_lap: float) -> void:
 	ui.result_index = 0
 	ui.result_hover = -1
 	print("[main] signal race_finished total=%.3f best=%.3f" % [total_time, best_lap])
+	if audio != null:
+		audio.play_finish()
 
 
 func _on_wall_hit(strength: float) -> void:
 	cam_shake = maxf(cam_shake, clampf(strength * 0.028, 0.06, 0.45))
+	if audio != null:
+		audio.play_collision(strength)
 
 
 func _on_off_track_changed(off: bool) -> void:
@@ -504,6 +850,16 @@ func _update_car_lights() -> void:
 	if state == "menu" or state == "countdown":
 		target = 1.6
 	tail_mat.emission_energy_multiplier = lerpf(tail_mat.emission_energy_multiplier, target, 0.35)
+
+
+func is_handbrake_active() -> bool:
+	if native == null:
+		return false
+	return Input.is_physical_key_pressed(KEY_SPACE) or (touch_active and touch_handbrake)
+
+
+func is_touch_ui_active() -> bool:
+	return touch_active
 
 
 # --------------------------------------------------------------------------- cameras

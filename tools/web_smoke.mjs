@@ -10,14 +10,26 @@
 // on JS errors/exceptions or if any expected marker is missing.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 const url = process.argv[2] || 'http://127.0.0.1:8123/';
 const outDir = path.resolve(process.argv[3] || 'docs/web_checks');
-const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+function defaultChrome() {
+  if (process.platform === 'darwin') return '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+  if (process.platform === 'win32') {
+    for (const p of ['C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe', 'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe']) {
+      if (fs.existsSync(p)) return p;
+    }
+    return 'chrome.exe';
+  }
+  return '/usr/bin/google-chrome';
+}
+const CHROME = process.env.CHROME || defaultChrome();
 const PORT = 9335 + Math.floor(Math.random() * 200);
-const profile = `/tmp/racer3d_chrome_${process.pid}`;
+const profile = path.join(os.tmpdir(), `racer3d_chrome_${process.pid}`);
 fs.mkdirSync(outDir, { recursive: true });
+let chromeProc = null;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const t0 = Date.now();
@@ -118,17 +130,20 @@ async function tapKey(keyName, code, vk) {
 const summary = { url, chrome: CHROME, startedAt: new Date().toISOString(), ok: false, checks: {}, shots, errors, netFailures };
 
 async function main() {
-  const chrome = spawn(CHROME, [
+  const gpuFlags = process.platform === 'darwin'
+    ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']
+    : ['--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'];
+  chromeProc = spawn(CHROME, [
     '--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`,
     '--no-first-run', '--no-default-browser-check', '--window-size=1280,720',
-    '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist',
+    ...gpuFlags,
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
     '--disable-backgrounding-occluded-windows', '--autoplay-policy=no-user-gesture-required',
     // extra flags separated by '|' so values with spaces survive
     ...(process.env.CHROME_FLAGS || '').split('|').map((f) => f.trim()).filter(Boolean),
     'about:blank',
   ], { stdio: 'ignore' });
-  summary.chrome_pid = chrome.pid;
+  summary.chrome_pid = chromeProc.pid;
 
   let targets = null;
   for (let i = 0; i < 100 && !targets; i++) {
@@ -151,6 +166,9 @@ async function main() {
   await waitFor((l) => l.includes('[main] Racer3D ready'), 120000, 'game ready');
   summary.t_ready = wall();
   summary.checks.ready = true;
+  const audioReady = lines.find((l) => l.includes('[audio] ready'));
+  summary.checks.audio_ready = !!audioReady;
+  summary.audio_ready = audioReady ? audioReady.replace(/^\[[^\]]+\]\s*log:\s*/, '') : null;
   const backendMsg = lines.find((l) => l.includes('RaceNative gdext not registered'));
   const fallbackReady = lines.find((l) => l.includes('RaceNative (GDScript web fallback) ready'));
   summary.checks.gdscript_fallback = !!(backendMsg && fallbackReady);
@@ -168,6 +186,9 @@ async function main() {
   await mouseClick(sx, sy);
   await waitFor((l) => l.includes('[main] start_race'), 8000, 'start_race after click');
   summary.checks.click_start = true;
+  const audioUnlocked = await waitFor((l) => l.includes('[audio] unlocked'), 5000, 'audio unlock after first gesture').catch(() => null);
+  summary.checks.audio_unlocked = !!audioUnlocked;
+  summary.audio_unlocked = audioUnlocked ? audioUnlocked.replace(/^\[[^\]]+\]\s*log:\s*/, '') : null;
   await sleep(1200);
   await shot('web_02_countdown.png');
   await waitFor((l) => l.includes('[main] GO'), 8000, 'GO');
@@ -220,7 +241,7 @@ async function main() {
   // final error accounting: ignore favicon 404 noise only
   summary.netFailures = netFailures.filter((f) => !/favicon/.test(f));
   summary.errors = errors;
-  summary.ok = errors.length === 0 && summary.netFailures.length === 0 && summary.checks.gdscript_fallback && summary.checks.race_finished && summary.checks.restart_key;
+  summary.ok = errors.length === 0 && summary.netFailures.length === 0 && summary.checks.gdscript_fallback && summary.checks.race_finished && summary.checks.restart_key && summary.checks.audio_ready && summary.checks.audio_unlocked;
   summary.finishedAt = new Date().toISOString();
 }
 
@@ -231,7 +252,7 @@ try {
   logLine('FATAL', summary.error);
 } finally {
   try { ws && ws.close(); } catch (_) {}
-  try { spawn('pkill', ['-f', `remote-debugging-port=${PORT}`], { stdio: 'ignore' }); } catch (_) {}
+  try { chromeProc && chromeProc.kill(); } catch (_) {}
   fs.writeFileSync(path.join(outDir, 'web_console.log'), lines.join('\n') + '\n');
   fs.writeFileSync(path.join(outDir, 'web_summary.json'), JSON.stringify(summary, null, 2) + '\n');
   console.log(JSON.stringify({ ok: summary.ok, checks: summary.checks, errors: summary.errors.length, netFailures: summary.netFailures, shots: shots.length, error: summary.error || null }, null, 1));
