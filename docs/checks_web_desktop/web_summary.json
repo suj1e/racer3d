@@ -1,0 +1,79 @@
+{
+  "url": "http://127.0.0.1:8123/",
+  "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "startedAt": "2026-12-21T03:57:53.821Z",
+  "ok": true,
+  "checks": {
+    "ready": true,
+    "audio_ready": true,
+    "gdscript_fallback": true,
+    "click_start": true,
+    "audio_unlocked": true,
+    "manual_drive": {
+      "telemetry_lines": 11,
+      "max_speed_kmh": 142
+    },
+    "timing_started": true,
+    "autopilot_toggle": true,
+    "camera_toggle": true,
+    "race_finished": "[racer3d-gd] RACE FINISHED: 3 laps in 83.517s, best lap 27.808s, wall hits 0",
+    "restart_key": true
+  },
+  "shots": [
+    {
+      "file": "C:\\Users\\13156\\herdr-worker\\racer3d-clone\\racer3d\\docs\\checks_web_desktop\\web_01_menu.png",
+      "bytes": 880606
+    },
+    {
+      "file": "C:\\Users\\13156\\herdr-worker\\racer3d-clone\\racer3d\\docs\\checks_web_desktop\\web_02_countdown.png",
+      "bytes": 1018493
+    },
+    {
+      "file": "C:\\Users\\13156\\herdr-worker\\racer3d-clone\\racer3d\\docs\\checks_web_desktop\\web_03_manual_drive.png",
+      "bytes": 1097241
+    },
+    {
+      "file": "C:\\Users\\13156\\herdr-worker\\racer3d-clone\\racer3d\\docs\\checks_web_desktop\\web_04_hoodcam.png",
+      "bytes": 874146
+    },
+    {
+      "file": "C:\\Users\\13156\\herdr-worker\\racer3d-clone\\racer3d\\docs\\checks_web_desktop\\web_05_lap3.png",
+      "bytes": 1129786
+    },
+    {
+      "file": "C:\\Users\\13156\\herdr-worker\\racer3d-clone\\racer3d\\docs\\checks_web_desktop\\web_06_results.png",
+      "bytes": 854854
+    },
+    {
+      "file": "C:\\Users\\13156\\herdr-worker\\racer3d-clone\\racer3d\\docs\\checks_web_desktop\\web_07_restart_countdown.png",
+      "bytes": 1018561
+    }
+  ],
+  "errors": [],
+  "netFailures": [],
+  "chrome_pid": 25912,
+  "t_navigate": "   0.37",
+  "t_ready": "   5.05",
+  "audio_ready": "[audio] ready | streams=6 loops=6 sfx=7 web=true master=0.80 muted=false",
+  "backend": "[racer3d-gd] RaceNative (GDScript web fallback) ready | Godot 4.8-stable (official) | circuit 584.79 m, 585 centreline points, 120 physics ticks/s",
+  "godot": "",
+  "page": {
+    "canvas": true,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 720
+    },
+    "inner": [
+      1280,
+      720
+    ],
+    "dpr": 1,
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+  },
+  "audio_unlocked": "[audio] unlocked | loop playback: engine=true tire=true offtrack=true wind=true ambient=true music=true",
+  "t_go": "  55.21",
+  "t_finish": " 140.19",
+  "finishedAt": "2026-12-21T04:00:19.937Z"
+}

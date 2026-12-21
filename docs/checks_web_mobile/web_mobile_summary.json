@@ -1,0 +1,133 @@
+{
+  "url": "http://127.0.0.1:8123/",
+  "mode": "mobile-touch",
+  "chrome": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "startedAt": "2026-12-21T03:40:44.486Z",
+  "ok": true,
+  "checks": {
+    "ready": true,
+    "touch_detected": true,
+    "auto_low_quality": true,
+    "audio_ready": true,
+    "autoplay_guard": true,
+    "audio_locked_before_gesture": true,
+    "mobile_viewport": true,
+    "pwa_manifest": true,
+    "pwa_service_worker": true,
+    "audio_unlocked": true,
+    "mute_button": true,
+    "audio_context_running": true,
+    "web_audio_resume_hook": true,
+    "unmute_button": true,
+    "touch_start": true,
+    "go": true,
+    "touch_drive": {
+      "telemetry_lines": 12,
+      "max_speed_kmh": 54.3
+    },
+    "touch_throttle": true,
+    "touch_auto": true,
+    "race_finished": "[racer3d-gd] RACE FINISHED: 3 laps in 89.025s, best lap 27.808s, wall hits 1",
+    "touch_results_menu": true
+  },
+  "shots": [
+    {
+      "file": "C:\\Users\\13156\\herdr-worker\\racer3d-clone\\_downloads\\web_mobile_final\\mob_01_menu.png",
+      "bytes": 1005205
+    },
+    {
+      "file": "C:\\Users\\13156\\herdr-worker\\racer3d-clone\\_downloads\\web_mobile_final\\mob_01b_audio_unmuted.png",
+      "bytes": 1005596
+    },
+    {
+      "file": "C:\\Users\\13156\\herdr-worker\\racer3d-clone\\_downloads\\web_mobile_final\\mob_02_countdown_touch.png",
+      "bytes": 1142231
+    },
+    {
+      "file": "C:\\Users\\13156\\herdr-worker\\racer3d-clone\\_downloads\\web_mobile_final\\mob_03_touch_multitouch.png",
+      "bytes": 1177066
+    },
+    {
+      "file": "C:\\Users\\13156\\herdr-worker\\racer3d-clone\\_downloads\\web_mobile_final\\mob_04_touch_gas.png",
+      "bytes": 1118328
+    },
+    {
+      "file": "C:\\Users\\13156\\herdr-worker\\racer3d-clone\\_downloads\\web_mobile_final\\mob_05_autopilot.png",
+      "bytes": 1153231
+    },
+    {
+      "file": "C:\\Users\\13156\\herdr-worker\\racer3d-clone\\_downloads\\web_mobile_final\\mob_06_lap3.png",
+      "bytes": 1158209
+    },
+    {
+      "file": "C:\\Users\\13156\\herdr-worker\\racer3d-clone\\_downloads\\web_mobile_final\\mob_07_results.png",
+      "bytes": 1004183
+    },
+    {
+      "file": "C:\\Users\\13156\\herdr-worker\\racer3d-clone\\_downloads\\web_mobile_final\\mob_08_back_menu.png",
+      "bytes": 984301
+    }
+  ],
+  "errors": [],
+  "netFailures": [],
+  "chrome_pid": 36328,
+  "t_navigate": "   0.41",
+  "t_ready": "   5.06",
+  "touch_probe": "[   4.65] log: [display] web touch probe: pointer_coarse=true mobile_ua=true max_touch=5 -> true",
+  "touch_mode": "[   4.65] log: [display] touch_detected=true touch_pref=auto touch_active=true quality_pref=AUTO active=LOW",
+  "audio_ready": "[   4.98] log: [audio] ready | streams=6 loops=6 sfx=7 web=true master=0.80 muted=false",
+  "quality": "[   5.00] log: [quality] active=LOW shadows=false atlas=1024 msaa=0 3d_scale=0.68 far_trees=false",
+  "page": {
+    "canvas": true,
+    "rect": {
+      "x": 0,
+      "y": 0,
+      "w": 844,
+      "h": 390
+    },
+    "inner": [
+      844,
+      390
+    ],
+    "dpr": 2,
+    "ua": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36",
+    "coarse": true,
+    "maxTouch": 5,
+    "manifest": true,
+    "viewport": "width=device-width, user-scalable=no, initial-scale=1.0"
+  },
+  "layout": {
+    "pageRect": {
+      "x": 0,
+      "y": 0,
+      "w": 844,
+      "h": 390
+    },
+    "uiScale": 0.5416666666666666,
+    "uiWidth": 1558.1538461538462
+  },
+  "pwa": {
+    "manifest": true,
+    "viewport": "width=device-width, user-scalable=no, initial-scale=1.0",
+    "service_workers": 1
+  },
+  "audio_context_before": "suspended",
+  "audio_unlocked": "[audio] unlocked | loop playback: engine=true tire=true offtrack=true wind=true ambient=true music=true",
+  "audio_context_after": "running",
+  "audio_states": [
+    "created:suspended",
+    "change:running"
+  ],
+  "t_go": "  56.13",
+  "touch_ui": {
+    "gas": {
+      "x": 805,
+      "y": 347.75
+    },
+    "left": {
+      "x": 33.58333333333333,
+      "y": 344.5
+    }
+  },
+  "finishedAt": "2026-12-21T03:43:16.000Z"
+}

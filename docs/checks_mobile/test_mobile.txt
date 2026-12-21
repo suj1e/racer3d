@@ -1,0 +1,116 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[test_mobile] godot 4.8-stable (official)
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+[display] touch_detected=false touch_pref=on touch_active=true quality_pref=LOW active=LOW
+[main] track loaded: 1 mesh instance(s), 1 children
+[trees] proto Birch: surfaces=3 tris=3636 mats=["BarkBirch", "LeafAtlas", "LeafCore"]
+[trees] proto Bush: surfaces=3 tris=578 mats=["Bark", "LeafAtlas", "LeafCore"]
+[trees] proto Cypress: surfaces=3 tris=1332 mats=["Bark", "LeafAtlas", "LeafCore"]
+[trees] proto Maple: surfaces=3 tris=3722 mats=["Bark", "LeafAtlas", "LeafCore"]
+[trees] proto Oak_A: surfaces=3 tris=3850 mats=["Bark", "LeafAtlas", "LeafCore"]
+[trees] proto Oak_B: surfaces=3 tris=3398 mats=["Bark", "LeafAtlas", "LeafCore"]
+[trees] proto Pine_A: surfaces=3 tris=7446 mats=["Bark", "LeafAtlas", "LeafCore"]
+[trees] proto Pine_B: surfaces=3 tris=5614 mats=["Bark", "LeafAtlas", "LeafCore"]
+[trees] built: near=227 far=190 chunks=147 proto_tris=29576 textures=true in 69 ms
+[main] car loaded: body=true wheels=4
+[racer3d-native] RaceNative ready | gdext 0.5.6 (API 4.7) on Godot 4.8-stable (official) | circuit 584.79 m, 585 centreline points, 120 native physics ticks/s
+[racer3d-native] reset_race: laps=3 grid_s=575.79m lateral=-2.50m yaw=0.000rad autopilot=false
+[main] native node: racer3d_native 0.1.0 | gdext godot 0.5.6 | godot 4.8-stable (official)
+[audio] ready | streams=6 loops=6 sfx=7 web=false master=0.80 muted=false
+[audio] unlocked | loop playback: engine=true tire=true offtrack=true wind=true ambient=true music=true
+[quality] active=LOW shadows=false atlas=1024 msaa=0 3d_scale=0.68 far_trees=false
+[main] Racer3D ready | state=menu | laps=3 | demo=false | shots= | backend=rust | quality=LOW | touch=true
+[test_mobile] setup root.size=(1280, 720) ui.size=(1280.0, 720.0) content_scale_size=(1280, 720)
+[test_mobile] ok - touch controls enabled (pref=on)
+[test_mobile] ok - quality level resolved to LOW
+[test_mobile] ok - quality label reports LOW for explicit --quality=low
+[test_mobile] ok - low quality disables sun shadows
+[test_mobile] ok - low quality disables SSAO + glow
+[test_mobile] ok - low quality disables MSAA
+[test_mobile] ok - low quality sets 3D resolution scale 0.68
+[test_mobile] ok - forest built (227 near, 190 far)
+[test_mobile] ok - low quality hides the far forest layer
+[test_mobile] ok - low quality disables tree shadow casting
+[test_mobile] layout W=1280.0 H=720.0 left=[P: (14.0, 600.0), S: (96.0, 96.0)] right=[P: (120.0, 600.0), S: (96.0, 96.0)] gas=[P: (1150.0, 576.0), S: (116.0, 132.0)] brake=[P: (1052.0, 616.0), S: (88.0, 92.0)] hb=[P: (1052.0, 542.0), S: (88.0, 64.0)] auto=[P: (512.0, 640.0), S: (80.0, 58.0)] cam=[P: (600.0, 640.0), S: (80.0, 58.0)] menu=[P: (688.0, 640.0), S: (80.0, 58.0)]
+[test_mobile] ok - steer pads big enough for touch (>=80px logical)
+[test_mobile] ok - GAS pedal big enough (>=100x110 logical)
+[test_mobile] ok - BRAKE / DRIFT pads big enough
+[test_mobile] ok - left steering clear of right pedals
+[test_mobile] ok - utility buttons clear of steering / pedals
+[test_mobile] ok - touch controls inside viewport
+[racer3d-native] reset_race: laps=3 grid_s=575.79m lateral=-2.50m yaw=0.000rad autopilot=false
+[racer3d-native] autopilot=false
+[main] start_race: laps=3 autopilot=false
+[main] GO
+[test_mobile] ok - race state reached
+[test_mobile] ok - controls unlocked after GO
+[test_mobile] ok - touch GAS sets throttle=1
+[test_mobile] gas only: throttle_applied=1.00 speed=18.3 km/h touch_axes=(0.00,1.00,0.00,false)
+[test_mobile] ok - injected touch throttle drives the car
+[test_mobile] ok - multi-touch: GAS + LEFT
+[test_mobile] ok - multi-touch: GAS + RIGHT
+[test_mobile] ok - releasing steer resets steering
+[test_mobile] ok - releasing GAS resets throttle
+[test_mobile] ok - touch BRAKE sets brake=1
+[test_mobile] ok - touch DRIFT engages handbrake
+[test_mobile] ok - releasing DRIFT disengages handbrake
+[racer3d-native][telemetry] t=0.00s lap=0/3 s=578.5m lat=-2.50m v=19.0km/h rpm=5052 gear=1 slip=0.0 steps=121
+[test_mobile] mouse fallback: throttle=1.00 mouse_action=gas
+[test_mobile] ok - desktop mouse press on GAS pad sets throttle=1
+[test_mobile] ok - desktop mouse release clears throttle
+[racer3d-native] autopilot=true
+[test_mobile] ok - AUTO button enables autopilot
+[racer3d-native] autopilot=false
+[test_mobile] ok - AUTO button disables autopilot
+[test_mobile] ok - CAM button toggles camera mode (0 -> 1)
+[test_mobile] ok - touch state not polluted by utility buttons
+[display] touch input detected -> touch controls enabled
+[test_mobile] ok - notify_touch_used enables touch UI in auto mode
+[racer3d-native] autopilot=false
+[racer3d-native] reset_race: laps=3 grid_s=575.79m lateral=-2.50m yaw=0.000rad autopilot=false
+[main] back to menu
+[test_mobile] ok - MENU touch button returns to the menu
+[test_mobile] ok - touch axes reset on menu return
+[quality] active=HIGH shadows=true atlas=4096 msaa=2 3d_scale=1.00 far_trees=true
+[quality] pref=AUTO active=HIGH
+[test_mobile] ok - HIGH: shadows/SSAO/glow on
+[test_mobile] ok - HIGH: MSAA 4x, scale 1.0
+[test_mobile] ok - AUTO resolves to HIGH on desktop
+[quality] active=MED shadows=true atlas=2048 msaa=1 3d_scale=0.84 far_trees=true
+[quality] pref=MEDIUM active=MED
+[test_mobile] ok - MEDIUM: shadows on, SSAO off, glow on
+[test_mobile] ok - MEDIUM: MSAA 2x, scale 0.84
+[quality] active=HIGH shadows=true atlas=4096 msaa=2 3d_scale=1.00 far_trees=true
+[quality] pref=HIGH active=HIGH
+[test_mobile] ok - explicit HIGH preference active
+[quality] active=LOW shadows=false atlas=1024 msaa=0 3d_scale=0.68 far_trees=false
+[quality] pref=LOW active=LOW
+[test_mobile] ok - explicit LOW preference active
+[quality] active=HIGH shadows=true atlas=4096 msaa=2 3d_scale=1.00 far_trees=true
+[quality] pref=AUTO active=HIGH
+[test_mobile] ok - cycle_quality wraps LOW -> AUTO (HIGH on desktop)
+[quality] active=HIGH shadows=true atlas=4096 msaa=2 3d_scale=1.00 far_trees=true
+[quality] pref=HIGH active=HIGH
+[quality] active=MED shadows=true atlas=2048 msaa=1 3d_scale=0.84 far_trees=true
+[quality] pref=MEDIUM active=MED
+[quality] active=LOW shadows=false atlas=1024 msaa=0 3d_scale=0.68 far_trees=false
+[quality] pref=LOW active=LOW
+[test_mobile] ok - cycle_quality full loop returns to LOW
+[display] content_scale_size=(720, 1280) window=(390, 844) orientation=portrait
+[test_mobile] portrait: window=(390, 844) content_scale_size=(720, 1280) ui_size=(720.0, 1558.0)
+[test_mobile] ok - portrait window switches base canvas to 720x1280
+[test_mobile] ok - UI viewport becomes tall in portrait ((720.0, 1558.0))
+[test_mobile] ok - safe-area inset query executes without error
+[test_mobile] ok - touch controls remain inside portrait viewport ((720.0, 1558.0))
+[display] content_scale_size=(1280, 720) window=(844, 390) orientation=landscape
+[test_mobile] landscape: window=(844, 390) content_scale_size=(1280, 720) ui_size=(1558.0, 720.0)
+[test_mobile] ok - landscape window restores base canvas to 1280x720
+[test_mobile] ok - UI viewport becomes wide in landscape ((1558.0, 720.0))
+[test_mobile] ok - touch controls remain inside landscape viewport ((1558.0, 720.0))
+[test_mobile] RESULT ok=true fails=0 []
+WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 6 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

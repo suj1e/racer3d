@@ -1,0 +1,35 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[test_controls] godot 4.8-stable (official)
+[test] backend = GDScript fallback (race_native_gd.gd)
+[racer3d-gd] reset_race: laps=2 grid_s=575.79m lateral=-2.50m yaw=0.000rad autopilot=false
+[racer3d-gd] autopilot=false
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+[racer3d-gd] RaceNative (GDScript web fallback) ready | Godot 4.8-stable (official) | circuit 584.79 m, 585 centreline points, 120 physics ticks/s
+[racer3d-gd] reset_race: laps=3 grid_s=575.79m lateral=-2.50m yaw=0.000rad autopilot=false
+[test_controls] A locked: speed=0.00 km/h grid_s=575.79 lap=0
+[racer3d-gd] START/FINISH crossed at speed 50.3 km/h -> lap 1/3 timing started
+[test_controls] A 4.0s full throttle: speed=133.4 km/h s=73.2 m lap=1 started=true race_time=2.717
+[racer3d-gd] reset_race: laps=2 grid_s=575.79m lateral=-2.50m yaw=0.000rad autopilot=false
+[racer3d-gd] autopilot=false
+[racer3d-gd] START/FINISH crossed at speed 50.3 km/h -> lap 1/2 timing started
+[test_controls] B steering @122 km/h: heading 0.000 -> right 0.107 -> left -0.029 rad, lateral=-0.08 m
+[racer3d-gd] reset_race: laps=2 grid_s=575.79m lateral=-2.50m yaw=0.000rad autopilot=false
+[racer3d-gd] autopilot=false
+[racer3d-gd] START/FINISH crossed at speed 50.3 km/h -> lap 1/2 timing started
+[racer3d-gd] reset_race: laps=2 grid_s=575.79m lateral=-2.50m yaw=0.000rad autopilot=false
+[racer3d-gd] autopilot=false
+[racer3d-gd] START/FINISH crossed at speed 50.3 km/h -> lap 1/2 timing started
+[test_controls] C handbrake @95 km/h: normal max slip=1.52 m/s, handbrake max slip=3.33 m/s, speed after=92.4 km/h, wall_hits=0
+[racer3d-gd] reset_race: laps=2 grid_s=575.79m lateral=-2.50m yaw=0.000rad autopilot=false
+[racer3d-gd] autopilot=false
+[racer3d-gd] START/FINISH crossed at speed 50.3 km/h -> lap 1/2 timing started
+[test_controls] D brake: 122.3 km/h -> 1.61 km/h in 3.5 s
+[racer3d-gd] reset_race: laps=2 grid_s=575.79m lateral=-2.50m yaw=0.000rad autopilot=false
+[racer3d-gd] autopilot=false
+[racer3d-gd] START/FINISH crossed at speed 50.3 km/h -> lap 1/2 timing started
+[racer3d-gd] OFF-TRACK at s=83.3m lateral=+6.81m speed=135km/h
+[racer3d-gd] WALL HIT #1 at s=84.5m side=right impact=14.3 m/s -> 73 km/h
+[test_controls] E barrier: pre=109.8 km/h impact=14.3 m/s speed_after=73.2 km/h lat=+7.35 hits=1 | easing off 1.8s: speed=90.4 km/h hits=1
+[test_controls] RESULT ok=true off_events=1 steps=741

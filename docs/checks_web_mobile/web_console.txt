@@ -1,0 +1,172 @@
+[   0.91] log: Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+[   4.28] log: OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+[   4.52] log: Build configuration: Emscripten 6.0.12, single-threaded, no GDExtension support.
+[   4.65] log: [display] web touch probe: pointer_coarse=true mobile_ua=true max_touch=5 -> true
+[   4.65] log: [display] touch_detected=true touch_pref=auto touch_active=true quality_pref=AUTO active=LOW
+[   4.74] log: [main] track loaded: 1 mesh instance(s), 1 children
+[   4.84] log: [trees] proto Birch: surfaces=3 tris=3636 mats=["BarkBirch", "LeafAtlas", "LeafCore"]
+[   4.85] log: [trees] proto Bush: surfaces=3 tris=578 mats=["Bark", "LeafAtlas", "LeafCore"]
+[   4.85] log: [trees] proto Cypress: surfaces=3 tris=1332 mats=["Bark", "LeafAtlas", "LeafCore"]
+[   4.86] log: [trees] proto Maple: surfaces=3 tris=3722 mats=["Bark", "LeafAtlas", "LeafCore"]
+[   4.86] log: [trees] proto Oak_A: surfaces=3 tris=3850 mats=["Bark", "LeafAtlas", "LeafCore"]
+[   4.87] log: [trees] proto Oak_B: surfaces=3 tris=3398 mats=["Bark", "LeafAtlas", "LeafCore"]
+[   4.87] log: [trees] proto Pine_A: surfaces=3 tris=7446 mats=["Bark", "LeafAtlas", "LeafCore"]
+[   4.88] log: [trees] proto Pine_B: surfaces=3 tris=5614 mats=["Bark", "LeafAtlas", "LeafCore"]
+[   4.91] log: [trees] built: near=227 far=190 chunks=147 proto_tris=29576 textures=true in 174 ms
+[   4.96] log: [main] car loaded: body=true wheels=4
+[   4.96] log: [main] RaceNative gdext not registered — using GDScript fallback (web build)
+[   4.97] log: [racer3d-gd] RaceNative (GDScript web fallback) ready | Godot 4.8-stable (official) | circuit 584.79 m, 585 centreline points, 120 physics ticks/s
+[   4.97] log: [racer3d-gd] reset_race: laps=3 grid_s=575.79m lateral=-2.50m yaw=0.000rad autopilot=false
+[   4.98] log: [main] native node: racer3d_gd_fallback 0.1.0 | gdscript (web) | godot 4.8-stable (official)
+[   4.98] log: [audio] ready | streams=6 loops=6 sfx=7 web=true master=0.80 muted=false
+[   4.98] log: [audio] browser autoplay guard active — first tap/key unlocks audio
+[   5.00] log: [quality] active=LOW shadows=false atlas=1024 msaa=0 3d_scale=0.68 far_trees=false
+[   5.00] log: [main] Racer3D ready | state=menu | laps=3 | demo=false | shots= | backend=gdscript | quality=AUTO:LOW | touch=true
+[  47.92] log: [racer3d-gd][telemetry] t=0.00s lap=0/3 s=575.8m lat=-2.50m v=0.0km/h rpm=1100 gear=0 slip=0.0 steps=121
+[  48.92] log: [racer3d-gd][telemetry] t=0.00s lap=0/3 s=575.8m lat=-2.50m v=0.0km/h rpm=1100 gear=0 slip=0.0 steps=241
+[  49.91] log: [racer3d-gd][telemetry] t=0.00s lap=0/3 s=575.8m lat=-2.50m v=0.0km/h rpm=1100 gear=0 slip=0.0 steps=361
+[  50.66] shot: mob_01_menu.png (1005205 bytes)
+[  50.67] LOG-warning: [other] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[  50.67] LOG-warning: [other] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[  50.67] LOG-warning: [other] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[  50.67] LOG-warning: [other] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[  50.68] log: [audio] mute=true master=0.80
+[  50.68] LOG-warning: [other] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[  50.79] LOG-warning: [other] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[  50.79] LOG-warning: [other] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[  50.79] LOG-warning: [other] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[  50.79] LOG-warning: [other] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[  50.80] LOG-warning: [other] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[  50.83] LOG-warning: [other] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio
+[  50.83] log: [audio] unlocked | loop playback: engine=true tire=true offtrack=true wind=true ambient=true music=true
+[  50.98] log: [racer3d-gd][telemetry] t=0.00s lap=0/3 s=575.8m lat=-2.50m v=0.0km/h rpm=1100 gear=0 slip=0.0 steps=481
+[  51.66] log: [audio] mute=false master=0.80
+[  51.98] log: [racer3d-gd][telemetry] t=0.00s lap=0/3 s=575.8m lat=-2.50m v=0.0km/h rpm=1100 gear=0 slip=0.0 steps=601
+[  52.58] shot: mob_01b_audio_unmuted.png (1005596 bytes)
+[  52.59] log: [racer3d-gd] reset_race: laps=3 grid_s=575.79m lateral=-2.50m yaw=0.000rad autopilot=false
+[  52.59] log: [racer3d-gd] autopilot=false
+[  52.59] log: [main] start_race: laps=3 autopilot=false
+[  53.60] log: [racer3d-gd][telemetry] t=0.00s lap=0/3 s=575.8m lat=-2.50m v=0.0km/h rpm=1100 gear=0 slip=0.0 steps=121
+[  54.63] shot: mob_02_countdown_touch.png (1142231 bytes)
+[  54.70] log: [racer3d-gd][telemetry] t=0.00s lap=0/3 s=575.8m lat=-2.50m v=0.0km/h rpm=1100 gear=0 slip=0.0 steps=241
+[  55.71] log: [racer3d-gd][telemetry] t=0.00s lap=0/3 s=575.8m lat=-2.50m v=0.0km/h rpm=1100 gear=0 slip=0.0 steps=361
+[  56.06] log: [main] GO
+[  56.70] log: [racer3d-gd][telemetry] t=0.00s lap=0/3 s=576.6m lat=-2.50m v=15.1km/h rpm=5100 gear=1 slip=0.0 steps=481
+[  57.60] log: [racer3d-gd] START/FINISH crossed at speed 50.3 km/h -> lap 1/3 timing started
+[  57.60] log: [main] signal race_started
+[  57.70] log: [racer3d-gd][telemetry] t=0.10s lap=1/3 s=1.5m lat=-2.67m v=54.3km/h rpm=8085 gear=1 slip=1.2 steps=601
+[  58.32] log: [racer3d-gd] OFF-TRACK at s=12.0m lateral=-6.86m speed=78km/h
+[  58.32] log: [main] off_track=true
+[  58.67] shot: mob_03_touch_multitouch.png (1177066 bytes)
+[  58.67] log: [racer3d-gd] WALL HIT #1 at s=12.7m side=left impact=12.5 m/s -> 48 km/h
+[  58.85] log: [racer3d-gd][telemetry] t=1.10s lap=1/3 s=17.1m lat=-7.35m v=45.3km/h rpm=7051 gear=1 slip=0.8 steps=721
+[  59.83] log: [racer3d-gd][telemetry] t=2.10s lap=1/3 s=29.0m lat=-7.35m v=40.4km/h rpm=6675 gear=1 slip=0.8 steps=841
+[  60.61] shot: mob_04_touch_gas.png (1118328 bytes)
+[  60.68] log: [racer3d-gd] autopilot=true
+[  60.97] log: [racer3d-gd][telemetry] t=3.10s lap=1/3 s=39.7m lat=-7.35m v=41.6km/h rpm=7124 gear=1 slip=0.1 steps=961
+[  61.97] log: [racer3d-gd][telemetry] t=4.10s lap=1/3 s=53.6m lat=-7.35m v=57.9km/h rpm=4278 gear=2 slip=0.2 steps=1081
+[  62.62] shot: mob_05_autopilot.png (1153231 bytes)
+[  63.09] log: [racer3d-gd][telemetry] t=5.10s lap=1/3 s=71.9m lat=-7.35m v=74.0km/h rpm=6105 gear=2 slip=0.2 steps=1201
+[  64.08] log: [racer3d-gd][telemetry] t=6.10s lap=1/3 s=94.7m lat=-7.35m v=89.8km/h rpm=7900 gear=2 slip=0.2 steps=1321
+[  65.07] log: [racer3d-gd][telemetry] t=7.10s lap=1/3 s=120.3m lat=-7.35m v=85.0km/h rpm=7008 gear=2 slip=0.2 steps=1441
+[  66.06] log: [racer3d-gd][telemetry] t=8.10s lap=1/3 s=138.7m lat=-7.35m v=71.0km/h rpm=5503 gear=2 slip=0.6 steps=1561
+[  67.08] log: [racer3d-gd][telemetry] t=9.10s lap=1/3 s=155.2m lat=-7.35m v=70.4km/h rpm=5467 gear=2 slip=0.7 steps=1681
+[  68.07] log: [racer3d-gd][telemetry] t=10.10s lap=1/3 s=171.8m lat=-7.35m v=70.4km/h rpm=5472 gear=2 slip=0.5 steps=1801
+[  69.06] log: [racer3d-gd][telemetry] t=11.10s lap=1/3 s=188.4m lat=-7.35m v=72.1km/h rpm=5891 gear=2 slip=0.3 steps=1921
+[  70.07] log: [racer3d-gd][telemetry] t=12.10s lap=1/3 s=209.3m lat=-7.35m v=70.0km/h rpm=5304 gear=2 slip=0.2 steps=2041
+[  71.06] log: [racer3d-gd][telemetry] t=13.10s lap=1/3 s=223.6m lat=-7.35m v=61.0km/h rpm=4386 gear=2 slip=0.6 steps=2161
+[  72.06] log: [racer3d-gd][telemetry] t=14.10s lap=1/3 s=237.1m lat=-7.35m v=60.8km/h rpm=4374 gear=2 slip=0.7 steps=2281
+[  73.07] log: [racer3d-gd][telemetry] t=15.10s lap=1/3 s=250.8m lat=-7.35m v=60.8km/h rpm=4379 gear=2 slip=0.4 steps=2401
+[  74.07] log: [racer3d-gd][telemetry] t=16.10s lap=1/3 s=267.0m lat=-7.35m v=71.1km/h rpm=5779 gear=2 slip=0.2 steps=2521
+[  75.07] log: [racer3d-gd][telemetry] t=17.10s lap=1/3 s=289.0m lat=-7.35m v=87.0km/h rpm=7580 gear=2 slip=0.2 steps=2641
+[  76.07] log: [racer3d-gd][telemetry] t=18.10s lap=1/3 s=312.8m lat=-7.35m v=75.9km/h rpm=5968 gear=2 slip=0.2 steps=2761
+[  77.06] log: [racer3d-gd][telemetry] t=19.10s lap=1/3 s=328.1m lat=-7.35m v=53.6km/h rpm=7707 gear=1 slip=0.7 steps=2881
+[  78.07] log: [racer3d-gd][telemetry] t=20.10s lap=1/3 s=339.1m lat=-7.35m v=53.5km/h rpm=7911 gear=1 slip=0.5 steps=3001
+[  78.38] log: [racer3d-gd] BACK ON TRACK at s=345.5m lateral=-6.77m speed=53km/h
+[  78.38] log: [main] off_track=false
+[  79.07] log: [racer3d-gd][telemetry] t=21.10s lap=1/3 s=356.5m lat=-1.47m v=57.0km/h rpm=4159 gear=2 slip=1.1 steps=3121
+[  80.08] log: [racer3d-gd][telemetry] t=22.10s lap=1/3 s=372.2m lat=+3.77m v=56.3km/h rpm=3719 gear=2 slip=1.4 steps=3241
+[  81.08] log: [racer3d-gd][telemetry] t=23.10s lap=1/3 s=385.0m lat=+3.53m v=54.4km/h rpm=7937 gear=1 slip=0.5 steps=3361
+[  82.08] log: [racer3d-gd][telemetry] t=24.10s lap=1/3 s=400.7m lat=-0.28m v=53.5km/h rpm=7703 gear=1 slip=1.2 steps=3481
+[  83.08] log: [racer3d-gd][telemetry] t=25.10s lap=1/3 s=419.8m lat=-1.83m v=81.5km/h rpm=6607 gear=2 slip=0.6 steps=3601
+[  84.08] log: [racer3d-gd][telemetry] t=26.10s lap=1/3 s=439.6m lat=+0.80m v=63.6km/h rpm=4572 gear=2 slip=0.5 steps=3721
+[  85.08] log: [racer3d-gd][telemetry] t=27.10s lap=1/3 s=457.0m lat=-0.79m v=62.5km/h rpm=4463 gear=2 slip=1.3 steps=3841
+[  86.08] log: [racer3d-gd][telemetry] t=28.10s lap=1/3 s=473.7m lat=-1.28m v=62.2km/h rpm=4455 gear=2 slip=1.0 steps=3961
+[  87.08] log: [racer3d-gd][telemetry] t=29.10s lap=1/3 s=494.1m lat=-0.37m v=83.6km/h rpm=6847 gear=2 slip=0.1 steps=4081
+[  88.08] log: [racer3d-gd][telemetry] t=30.10s lap=1/3 s=515.4m lat=+0.16m v=72.6km/h rpm=5589 gear=2 slip=1.0 steps=4201
+[  89.08] log: [racer3d-gd][telemetry] t=31.10s lap=1/3 s=535.1m lat=-1.20m v=72.0km/h rpm=5558 gear=2 slip=1.4 steps=4321
+[  90.08] log: [racer3d-gd][telemetry] t=32.10s lap=1/3 s=554.5m lat=-0.89m v=71.8km/h rpm=5552 gear=2 slip=1.0 steps=4441
+[  91.08] log: [racer3d-gd][telemetry] t=33.10s lap=1/3 s=576.4m lat=-0.53m v=94.9km/h rpm=4259 gear=3 slip=0.1 steps=4561
+[  91.38] log: [racer3d-gd] LAP 1 complete: 33.408s (best 33.408s) at 104.1 km/h
+[  91.38] log: [main] signal lap_completed lap=1 time=33.408 best=33.408
+[  92.08] log: [racer3d-gd][telemetry] t=34.10s lap=2/3 s=22.0m lat=+0.43m v=122.0km/h rpm=7094 gear=3 slip=0.3 steps=4681
+[  93.08] log: [racer3d-gd][telemetry] t=35.10s lap=2/3 s=58.8m lat=-0.20m v=139.1km/h rpm=4313 gear=4 slip=0.2 steps=4801
+[  94.08] log: [racer3d-gd][telemetry] t=36.10s lap=2/3 s=94.5m lat=+0.02m v=114.8km/h rpm=5998 gear=3 slip=0.1 steps=4921
+[  95.08] log: [racer3d-gd][telemetry] t=37.10s lap=2/3 s=122.1m lat=+0.16m v=84.4km/h rpm=6941 gear=2 slip=0.4 steps=5041
+[  96.08] log: [racer3d-gd][telemetry] t=38.10s lap=2/3 s=143.1m lat=-0.44m v=72.5km/h rpm=5600 gear=2 slip=1.2 steps=5161
+[  97.08] log: [racer3d-gd][telemetry] t=39.10s lap=2/3 s=162.7m lat=-1.13m v=71.9km/h rpm=5558 gear=2 slip=1.2 steps=5281
+[  98.07] log: [racer3d-gd][telemetry] t=40.10s lap=2/3 s=182.2m lat=-0.79m v=71.8km/h rpm=5549 gear=2 slip=0.9 steps=5401
+[  99.09] log: [racer3d-gd][telemetry] t=41.10s lap=2/3 s=203.8m lat=-0.39m v=78.3km/h rpm=6242 gear=2 slip=0.3 steps=5521
+[ 100.08] log: [racer3d-gd][telemetry] t=42.10s lap=2/3 s=222.8m lat=+0.18m v=63.2km/h rpm=4515 gear=2 slip=1.0 steps=5641
+[ 101.08] log: [racer3d-gd][telemetry] t=43.10s lap=2/3 s=239.9m lat=-1.11m v=62.4km/h rpm=4460 gear=2 slip=1.3 steps=5761
+[ 102.09] log: [racer3d-gd][telemetry] t=44.10s lap=2/3 s=256.5m lat=-1.21m v=64.4km/h rpm=5015 gear=2 slip=0.7 steps=5881
+[ 103.08] log: [racer3d-gd][telemetry] t=45.10s lap=2/3 s=279.5m lat=+0.09m v=99.9km/h rpm=4774 gear=3 slip=0.3 steps=6001
+[ 104.08] log: [racer3d-gd][telemetry] t=46.10s lap=2/3 s=306.4m lat=+0.35m v=85.5km/h rpm=7064 gear=2 slip=0.0 steps=6121
+[ 105.08] log: [racer3d-gd][telemetry] t=47.10s lap=2/3 s=326.0m lat=+0.40m v=56.8km/h rpm=3792 gear=2 slip=0.8 steps=6241
+[ 106.08] log: [racer3d-gd][telemetry] t=48.10s lap=2/3 s=341.1m lat=-1.45m v=54.6km/h rpm=7771 gear=1 slip=0.1 steps=6361
+[ 107.08] log: [racer3d-gd][telemetry] t=49.10s lap=2/3 s=356.6m lat=+0.32m v=57.1km/h rpm=4178 gear=2 slip=0.8 steps=6481
+[ 108.08] log: [racer3d-gd][telemetry] t=50.10s lap=2/3 s=373.4m lat=+0.89m v=55.6km/h rpm=3654 gear=2 slip=1.0 steps=6601
+[ 109.08] log: [racer3d-gd][telemetry] t=51.10s lap=2/3 s=388.1m lat=+1.33m v=54.2km/h rpm=7739 gear=1 slip=0.1 steps=6721
+[ 110.08] log: [racer3d-gd][telemetry] t=52.10s lap=2/3 s=403.4m lat=-0.67m v=58.6km/h rpm=4347 gear=2 slip=0.9 steps=6841
+[ 111.08] log: [racer3d-gd][telemetry] t=53.10s lap=2/3 s=424.1m lat=-0.88m v=78.5km/h rpm=6262 gear=2 slip=0.3 steps=6961
+[ 112.08] log: [racer3d-gd][telemetry] t=54.10s lap=2/3 s=443.1m lat=+0.42m v=63.2km/h rpm=4520 gear=2 slip=0.8 steps=7081
+[ 113.08] log: [racer3d-gd][telemetry] t=55.10s lap=2/3 s=460.2m lat=-1.05m v=62.4km/h rpm=4458 gear=2 slip=1.3 steps=7201
+[ 114.08] log: [racer3d-gd][telemetry] t=56.10s lap=2/3 s=476.8m lat=-1.24m v=63.1km/h rpm=4868 gear=2 slip=0.8 steps=7321
+[ 115.08] log: [racer3d-gd][telemetry] t=57.10s lap=2/3 s=498.5m lat=+0.07m v=80.3km/h rpm=6469 gear=2 slip=0.2 steps=7441
+[ 116.08] log: [racer3d-gd][telemetry] t=58.10s lap=2/3 s=519.2m lat=-0.20m v=72.3km/h rpm=5590 gear=2 slip=1.1 steps=7561
+[ 117.08] log: [racer3d-gd][telemetry] t=59.10s lap=2/3 s=538.8m lat=-1.22m v=71.9km/h rpm=5555 gear=2 slip=1.3 steps=7681
+[ 118.08] log: [racer3d-gd][telemetry] t=60.10s lap=2/3 s=558.2m lat=-0.83m v=71.8km/h rpm=5547 gear=2 slip=0.8 steps=7801
+[ 119.08] log: [racer3d-gd][telemetry] t=61.10s lap=2/3 s=581.7m lat=-0.22m v=100.8km/h rpm=4870 gear=3 slip=0.1 steps=7921
+[ 119.20] log: [racer3d-gd] LAP 2 complete: 27.808s (best 27.808s) at 104.1 km/h
+[ 119.20] log: [main] signal lap_completed lap=2 time=27.808 best=27.808
+[ 120.08] log: [racer3d-gd][telemetry] t=62.10s lap=3/3 s=28.6m lat=+0.33m v=126.4km/h rpm=7558 gear=3 slip=0.1 steps=8041
+[ 121.08] shot: mob_06_lap3.png (1158209 bytes)
+[ 121.22] log: [racer3d-gd][telemetry] t=63.10s lap=3/3 s=66.2m lat=-0.21m v=136.4km/h rpm=4043 gear=4 slip=0.1 steps=8161
+[ 122.22] log: [racer3d-gd][telemetry] t=64.10s lap=3/3 s=100.4m lat=+0.05m v=109.1km/h rpm=5397 gear=3 slip=0.1 steps=8281
+[ 123.22] log: [racer3d-gd][telemetry] t=65.10s lap=3/3 s=126.5m lat=+0.31m v=78.6km/h rpm=6275 gear=2 slip=0.6 steps=8401
+[ 124.22] log: [racer3d-gd][telemetry] t=66.10s lap=3/3 s=146.9m lat=-0.70m v=72.3km/h rpm=5580 gear=2 slip=1.3 steps=8521
+[ 125.22] log: [racer3d-gd][telemetry] t=67.10s lap=3/3 s=166.4m lat=-1.09m v=71.9km/h rpm=5549 gear=2 slip=1.2 steps=8641
+[ 126.20] log: [racer3d-gd][telemetry] t=68.10s lap=3/3 s=185.9m lat=-0.81m v=71.8km/h rpm=5558 gear=2 slip=0.7 steps=8761
+[ 127.20] log: [racer3d-gd][telemetry] t=69.10s lap=3/3 s=207.8m lat=-0.04m v=73.4km/h rpm=5686 gear=2 slip=0.4 steps=8881
+[ 128.22] log: [racer3d-gd][telemetry] t=70.10s lap=3/3 s=226.1m lat=-0.11m v=62.8km/h rpm=4482 gear=2 slip=1.1 steps=9001
+[ 129.22] log: [racer3d-gd][telemetry] t=71.10s lap=3/3 s=243.0m lat=-1.19m v=62.4km/h rpm=4456 gear=2 slip=1.3 steps=9121
+[ 130.22] log: [racer3d-gd][telemetry] t=72.10s lap=3/3 s=260.1m lat=-1.24m v=71.8km/h rpm=5858 gear=2 slip=0.6 steps=9241
+[ 131.22] log: [racer3d-gd][telemetry] t=73.10s lap=3/3 s=284.9m lat=+0.38m v=102.4km/h rpm=4772 gear=3 slip=0.4 steps=9361
+[ 132.22] log: [racer3d-gd][telemetry] t=74.10s lap=3/3 s=310.8m lat=+0.21m v=79.8km/h rpm=6418 gear=2 slip=0.1 steps=9481
+[ 133.22] log: [racer3d-gd][telemetry] t=75.10s lap=3/3 s=329.0m lat=+0.31m v=55.0km/h rpm=7795 gear=1 slip=0.9 steps=9601
+[ 134.22] log: [racer3d-gd][telemetry] t=76.10s lap=3/3 s=344.2m lat=-1.66m v=54.1km/h rpm=7732 gear=1 slip=0.2 steps=9721
+[ 135.22] log: [racer3d-gd][telemetry] t=77.10s lap=3/3 s=359.8m lat=+1.01m v=64.6km/h rpm=5020 gear=2 slip=1.0 steps=9841
+[ 136.22] log: [racer3d-gd][telemetry] t=78.10s lap=3/3 s=376.2m lat=+0.71m v=54.5km/h rpm=7753 gear=1 slip=0.9 steps=9961
+[ 137.22] log: [racer3d-gd][telemetry] t=79.10s lap=3/3 s=391.2m lat=+1.35m v=53.8km/h rpm=7712 gear=1 slip=0.4 steps=10081
+[ 138.22] log: [racer3d-gd][telemetry] t=80.10s lap=3/3 s=406.7m lat=-1.26m v=66.0km/h rpm=5192 gear=2 slip=0.9 steps=10201
+[ 139.20] log: [racer3d-gd][telemetry] t=81.10s lap=3/3 s=428.1m lat=-0.37m v=74.0km/h rpm=5753 gear=2 slip=0.3 steps=10321
+[ 140.20] log: [racer3d-gd][telemetry] t=82.10s lap=3/3 s=446.5m lat=+0.15m v=62.8km/h rpm=4482 gear=2 slip=1.0 steps=10441
+[ 141.20] log: [racer3d-gd][telemetry] t=83.10s lap=3/3 s=463.4m lat=-1.18m v=62.4km/h rpm=4464 gear=2 slip=1.3 steps=10561
+[ 142.20] log: [racer3d-gd][telemetry] t=84.10s lap=3/3 s=480.4m lat=-1.30m v=70.6km/h rpm=5711 gear=2 slip=0.6 steps=10681
+[ 143.20] log: [racer3d-gd][telemetry] t=85.10s lap=3/3 s=502.6m lat=+0.47m v=76.1km/h rpm=5999 gear=2 slip=0.4 steps=10801
+[ 144.20] log: [racer3d-gd][telemetry] t=86.10s lap=3/3 s=523.0m lat=-0.53m v=72.2km/h rpm=5572 gear=2 slip=1.3 steps=10921
+[ 145.20] log: [racer3d-gd][telemetry] t=87.10s lap=3/3 s=542.5m lat=-1.19m v=71.9km/h rpm=5552 gear=2 slip=1.2 steps=11041
+[ 146.20] log: [racer3d-gd][telemetry] t=88.10s lap=3/3 s=562.0m lat=-0.86m v=73.0km/h rpm=5994 gear=2 slip=0.7 steps=11161
+[ 147.13] log: [racer3d-gd] LAP 3 complete: 27.808s (best 27.808s) at 104.1 km/h
+[ 147.13] log: [main] signal lap_completed lap=3 time=27.808 best=27.808
+[ 147.13] log: [racer3d-gd] RACE FINISHED: 3 laps in 89.025s, best lap 27.808s, wall hits 1
+[ 147.13] log: [main] signal race_finished total=89.025 best=27.808
+[ 147.23] log: [racer3d-gd][telemetry] t=89.03s lap=3/3 s=2.3m lat=+0.07m v=100.5km/h rpm=4497 gear=3 slip=0.2 steps=11281
+[ 148.22] log: [racer3d-gd][telemetry] t=89.03s lap=3/3 s=23.6m lat=+0.75m v=53.4km/h rpm=7675 gear=1 slip=0.0 steps=11401
+[ 149.22] log: [racer3d-gd][telemetry] t=89.03s lap=3/3 s=31.9m lat=+0.98m v=7.1km/h rpm=4146 gear=1 slip=0.0 steps=11521
+[ 150.19] shot: mob_07_results.png (1004183 bytes)
+[ 150.20] log: [racer3d-gd] autopilot=false
+[ 150.20] log: [racer3d-gd] reset_race: laps=3 grid_s=575.79m lateral=-2.50m yaw=0.000rad autopilot=false
+[ 150.20] log: [main] back to menu
+[ 151.21] log: [racer3d-gd][telemetry] t=0.00s lap=0/3 s=575.8m lat=-2.50m v=0.0km/h rpm=1100 gear=0 slip=0.0 steps=121
+[ 151.51] shot: mob_08_back_menu.png (984301 bytes)

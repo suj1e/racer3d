@@ -313,3 +313,16 @@ All four asset URLs return HTTP 200. Builds are **not byte-reproducible** (ad-ho
 - **No signing secrets in CI** — nothing sensitive is stored; the release job uses the default `GITHUB_TOKEN` with job-scoped `contents: write`.
 - **Windows installer** installs per-user (lowest privileges, `%LOCALAPPDATA%\Programs\RACER3D`); machine-wide install needs admin via `/ALLUSERS` override (Inno `PrivilegesRequiredOverridesAllowed=dialog` allows choosing it).
 - **macOS DMG staging** must stay outside the repository (see §19) to avoid Godot following the `Applications` symlink; the workflow uses `$RUNNER_TEMP`.
+
+
+---
+
+## Update 2026-12-21 — trees, audio, mobile/touch & PWA
+
+This baseline report is kept as the original record. Three follow-up feature sets are now implemented and documented in `README.md`:
+
+- **Trees** — low-poly blob trees baked into `track.glb` were replaced by 8 procedural prototypes in `assets/models/trees.glb` (`blender/build_trees.py`: bark PBR, branch geometry, root flare, canopy cores, 4×4 leaf-atlas cards) scattered by `scripts/trees.gd` as chunked MultiMeshes (227 near + 190 far trees/bushes, per-instance transform/tint, quality-aware). `track.glb` was re-exported without trees; `blender/build_track.py`/`build_car.py` now use bundled DIN fonts so asset builds work off macOS.
+- **Audio** — 13 synthesized WAVs (`tools/gen_audio.py`) and `scripts/audio.gd` buses/loops/pooled SFX/music, telemetry-driven engine/tyre/off-track/wind mix, signal-triggered cues, persisted mute + 8-segment volume controls (menu/results/HUD widgets + `M`, `-`/`=`). Web autoplay is unlocked by a head-injected AudioContext resume hook plus delayed loop start. Verified by `scripts/test_audio.gd` (`docs/checks_audio/test_audio.txt`).
+- **Mobile/touch & PWA** — multi-touch steering + GAS/BRAKE/DRIFT + AUTO/CAM/MENU overlays (`scripts/ui.gd`), mouse fallback, safe-area insets, responsive content scale (1280×720 landscape ↔ 720×1280 portrait), compact HUD/help/results layouts, four quality tiers (`G` / GFX widget / `--quality` / `?quality`), PWA manifest + icons + service worker + mobile texture compression + `html/head_include` audio unlock. Verified by `scripts/test_mobile.gd`, windowed touch screenshots (`docs/checks_mobile/`), desktop Web smoke (`docs/checks_web_desktop/`) and mobile-emulated Web smoke with real CDP multi-touch (`docs/checks_web_mobile/`), all passing with 0 JS errors.
+
+The statements above about "no audio" and "~65 trees" describe the original baseline, not the current tree. See `README.md` sections *Trees & forest*, *Audio*, *Mobile, touch & responsive UI*, *Graphics quality presets* and the update rows in its Verification table.

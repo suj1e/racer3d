@@ -1,0 +1,91 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.8.stable.official, safeguards strict)
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[test_audio] godot 4.8-stable (official)
+[godot_ai game_helper] registered mcp capture (debugger active=false, logger=true)
+[display] touch_detected=false touch_pref=auto touch_active=false quality_pref=AUTO active=HIGH
+[main] track loaded: 1 mesh instance(s), 1 children
+[trees] proto Birch: surfaces=3 tris=3636 mats=["BarkBirch", "LeafAtlas", "LeafCore"]
+[trees] proto Bush: surfaces=3 tris=578 mats=["Bark", "LeafAtlas", "LeafCore"]
+[trees] proto Cypress: surfaces=3 tris=1332 mats=["Bark", "LeafAtlas", "LeafCore"]
+[trees] proto Maple: surfaces=3 tris=3722 mats=["Bark", "LeafAtlas", "LeafCore"]
+[trees] proto Oak_A: surfaces=3 tris=3850 mats=["Bark", "LeafAtlas", "LeafCore"]
+[trees] proto Oak_B: surfaces=3 tris=3398 mats=["Bark", "LeafAtlas", "LeafCore"]
+[trees] proto Pine_A: surfaces=3 tris=7446 mats=["Bark", "LeafAtlas", "LeafCore"]
+[trees] proto Pine_B: surfaces=3 tris=5614 mats=["Bark", "LeafAtlas", "LeafCore"]
+[trees] built: near=227 far=190 chunks=147 proto_tris=29576 textures=true in 72 ms
+[main] car loaded: body=true wheels=4
+[racer3d-native] RaceNative ready | gdext 0.5.6 (API 4.7) on Godot 4.8-stable (official) | circuit 584.79 m, 585 centreline points, 120 native physics ticks/s
+[racer3d-native] reset_race: laps=3 grid_s=575.79m lateral=-2.50m yaw=0.000rad autopilot=false
+[main] native node: racer3d_native 0.1.0 | gdext godot 0.5.6 | godot 4.8-stable (official)
+[audio] ready | streams=6 loops=6 sfx=7 web=false master=0.80 muted=false
+[audio] unlocked | loop playback: engine=true tire=true offtrack=true wind=true ambient=true music=true
+[quality] active=HIGH shadows=true atlas=4096 msaa=2 3d_scale=1.00 far_trees=true
+[main] Racer3D ready | state=menu | laps=3 | demo=false | shots= | backend=rust | quality=AUTO:HIGH | touch=false
+[test_audio] ok - audio director node created
+[test_audio] initial state: {"buses":{"Ambience":{"db":-8.0,"mute":false,"peak_db":-91.2,"present":true},"Engine":{"db":-5.0,"mute":false,"peak_db":-87.0,"present":true},"Master":{"db":-1.9,"mute":false,"peak_db":-83.5,"present":true},"Music":{"db":-7.5,"mute":false,"peak_db":-96.1,"present":true},"SFX":{"db":-4.0,"mute":false,"peak_db":-200.0,"present":true},"Tires":{"db":-5.5,"mute":false,"peak_db":-88.5,"present":true}},"loops":{"ambient":{"pitch":1.0,"playing":true,"vol_db":-23.9},"engine":{"pitch":0.58,"playing":true,"vol_db":-80.0},"music":{"pitch":1.0,"playing":true,"vol_db":-20.6},"offtrack":{"pitch":0.85,"playing":true,"vol_db":-80.0},"tire":{"pitch":0.88,"playing":true,"vol_db":-80.0},"wind":{"pitch":0.9,"playing":true,"vol_db":-80.0}},"master":0.8,"muted":false,"sfx_streams":7,"streams":6,"unlocked":true,"web":false}
+[test_audio] ok - 6 looping streams loaded
+[test_audio] ok - 7 one-shot streams loaded
+[test_audio] ok - desktop audio unlocked on startup
+[test_audio] ok - loop 'engine' is playing
+[test_audio] ok - loop 'tire' is playing
+[test_audio] ok - loop 'offtrack' is playing
+[test_audio] ok - loop 'wind' is playing
+[test_audio] ok - loop 'ambient' is playing
+[test_audio] ok - loop 'music' is playing
+[test_audio] ok - bus 'Music' exists
+[test_audio] ok - bus 'Engine' exists
+[test_audio] ok - bus 'Tires' exists
+[test_audio] ok - bus 'Ambience' exists
+[test_audio] ok - bus 'SFX' exists
+[audio] master=0.50 (4/8) muted=false
+[test_audio] ok - set_master_volume(0.5)
+[test_audio] ok - active volume segments = 4 at 50%
+[test_audio] ok - Master bus dB reflects 0.5
+[test_audio] ok - volume persisted to settings file
+[audio] mute=true master=0.50
+[test_audio] ok - toggle_mute -> muted, Master bus muted, 0 segments
+[audio] mute=false master=0.50
+[test_audio] ok - toggle_mute again -> unmuted
+[audio] master=0.63 (5/8) muted=false
+[test_audio] ok - adjust_master(+1) quantised to 5/8
+[audio] master=0.50 (4/8) muted=false
+[audio] master=0.38 (3/8) muted=false
+[test_audio] ok - adjust_master(-1) quantised to 3/8
+[audio] master=0.80 (6/8) muted=false
+[test_audio] sfx playing after ui/confirm/lap/finish: ["ui_click", "ui_confirm", "lap", "finish"]
+[test_audio] ok - ui sfx playing
+[test_audio] ok - lap chime playing
+[test_audio] ok - finish fanfare playing
+[test_audio] ok - collision sfx playing with strength 15
+[test_audio] ok - collision loudness scales with impact strength (-2.2 dB)
+[racer3d-native] reset_race: laps=3 grid_s=575.79m lateral=-2.50m yaw=0.000rad autopilot=false
+[racer3d-native] autopilot=true
+[main] start_race: laps=3 autopilot=true
+[test_audio] countdown engine: vol_db=-17.5 pitch=0.58 | music_menu_db=-6.9
+[test_audio] ok - engine audible during countdown
+[test_audio] ok - engine pitch follows idle RPM
+[test_audio] ok - countdown lighting sequence plays beep
+[main] GO
+[test_audio] ok - countdown transitions to racing
+[racer3d-native][telemetry] t=0.00s lap=0/3 s=576.3m lat=-2.50m v=11.8km/h rpm=4851 gear=1 slip=0.0 steps=121
+[racer3d-native] START/FINISH crossed at speed 50.6 km/h -> lap 1/3 timing started
+[main] signal race_started
+[racer3d-native][telemetry] t=0.01s lap=1/3 s=0.2m lat=-1.41m v=50.9km/h rpm=7837 gear=1 slip=0.1 steps=241
+[test_audio] racing: state=racing rpm=6567 engine_db=-5.5 pitch=2.12 music_db=-11.7 sfx=[]
+[test_audio] ok - engine rises with throttle/RPM while racing
+[test_audio] ok - engine pitch rises with RPM while racing
+[test_audio] ok - music ducks under race audio (-6.9 -> -11.7 dB)
+[test_audio] ok - GO cue / engine drive active
+[main] signal lap_completed lap=1 time=27.900 best=27.900
+[test_audio] ok - lap_completed handler plays lap chime
+[test_audio] ok - wall_hit handler plays collision
+[main] signal race_finished total=84.000 best=27.800
+[test_audio] ok - race_finished handler plays fanfare
+[racer3d-native][telemetry] t=1.01s lap=1/3 s=19.6m lat=+0.95m v=88.9km/h rpm=7797 gear=2 slip=0.6 steps=361
+[test_audio] ok - engine fades down after finishing (-17.4 dB)
+[test_audio] RESULT ok=true fails=0 []
+WARNING: 18 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2609)
+ERROR: 9 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

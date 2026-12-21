@@ -129,8 +129,15 @@ Rules enforced by `.github/workflows/desktop.yml`:
 | Restart race | `R` |
 | Menu / results navigation | `↑` `↓` / `W` `S`, `Enter` / `Space` |
 | Back / pause to menu | `Esc` |
+| Mute / unmute audio | `M` |
+| Master volume (8 steps) | `-` / `=` |
+| Cycle graphics preset AUTO → HIGH → MED → LOW | `G` |
+| Cycle touch controls AUTO → ON → OFF | `T` |
+| Toggle fullscreen | `F11` |
 
-Menu: **01 START RACE**, **02 HOW TO PLAY**, **03 QUIT**. On the results sheet: **01 RACE AGAIN**, **02 BACK TO MENU**, **03 QUIT** (also `R`, `Esc`, `Q`).
+Menu: **01 START RACE**, **02 HOW TO PLAY**, **03 QUIT**. On the results sheet: **01 RACE AGAIN**, **02 BACK TO MENU**, **03 QUIT** (also `R`, `Esc`, `Q`). The menu, results sheet and in-race HUD (top-right under the minimap) carry clickable/tappable audio controls (speaker button + 8 volume segments), and the menu also has **GFX** and **TOUCH** buttons.
+
+**Touch controls:** on phones/touch devices (or with `--touch`) the countdown/race HUD shows large translucent pads: **◀ ▶ steering** bottom-left, **GAS / BRAKE / DRIFT** bottom-right, **AUTO / CAM / MENU** centre-bottom. Multi-touch is supported (hold GAS while steering, etc.); DRIFT is the handbrake, AUTO toggles the autopilot assist. The same pads can be driven with a mouse for desktop testing. See [Mobile, touch & responsive UI](#mobile-touch--responsive-ui).
 
 ### Gameplay / rules
 
@@ -145,7 +152,60 @@ The autopilot (`P`) is a pure-pursuit steering + curvature-based braking driver 
 
 ---
 
-## Screenshots (actual game, 1280×720, Godot 4.8 Metal)
+## Trees & forest
+
+The circuit environment no longer bakes faceted blob trees into `track.glb`. Instead:
+
+- `blender/build_trees.py` procedurally authors **8 prototypes** (`Oak_A`, `Oak_B`, `Maple`, `Birch`, `Pine_A`, `Pine_B`, `Cypress`, `Bush`) into `assets/models/trees.glb` (+ `blender/trees.blend`): tapered/bent trunks with root flare and buttress roots, branching limbs + secondary/tertiary twigs (real tube geometry UV-mapped for bark), a lumpy dark canopy core, and dense **crossed leaf-sprig cards** mapped into the 4×4 leaf atlas. Broadleaf sprigs are used for oak/maple/birch, needle sprays for pine, upward sprays for cypress, low bushy clusters for shrubs.
+- `tools/gen_tree_textures.py` (numpy) generates the tiling bark albedo/normal/roughness, birch bark albedo/normal, foliage core and the 4×4 RGBA leaf-sprig atlas (4 broadleaf variants, 4 needle sprays, 4 shrub clusters; hand-shaped pointed leaves with midribs/veins and alpha transparency).
+- `scripts/trees.gd` overrides the prototype materials in Godot with those PBR textures (alpha-scissor, double-sided, backlight foliage, vertex-colour tint) and scatters **227 near trees/bushes + 190 distant forest trees** as **chunked MultiMeshes** (96 m near / 160 m far chunks → frustum/range culling, only 147 draw chunks instead of per-tree nodes). Every instance gets a random yaw, non-uniform scale, height variation and subtle tint (olive/golden/oak, dark conifer, cool birch...). Placement is deterministic: a trackside belt outside the barriers, infield clumps, wider site scatter plus an understory of 62 bushes, and a distant forest belt on the hills — all respecting the track clearance and pit/grandstand keep-out boxes.
+- Quality tiers hide the far forest, cut near-tree visibility distance and disable tree shadow casting on LOW (mobile default); see [Graphics quality presets](#graphics-quality-presets). Trees are static (no wind sway) and non-colliding.
+
+## Audio
+
+All sounds are synthesized from scratch by `tools/gen_audio.py` (pure Python stdlib → 16-bit WAV, 13 files, ~3.5 MB total, committed under `assets/audio/`):
+
+| Effect / loop | File | Behaviour |
+| --- | --- | --- |
+| Engine | `engine_loop.wav` (2 s loop) | pitch follows RPM (`0.52 → 2.55×`), loudness follows throttle/load; audible from countdown, fades after finish, silent in menu |
+| Tyre scrub / drift squeal | `tire_skid.wav` (1.4 s loop) | gated by lateral slip (>0.9 m/s) and handbrake at speed |
+| Off-track gravel/grass | `offtrack_loop.wav` (1.2 s loop) | gated by `is_off_track()` + speed |
+| Wind rush | `wind_loop.wav` (3 s loop) | rises with speed, pitch shifts with km/h |
+| Outdoor ambience | `ambient_loop.wav` (8 s stereo loop) | breeze + sparse FM bird chirps + faint insects; louder in menu |
+| Music bed | `music_loop.wav` (24 s stereo loop, 120 BPM, Am–F–C–G) | synthwave kick/snare/hats/bass/pad/pluck; louder in menu & results, ducked under the engine during racing |
+| Barrier collision | `collision.wav` | thump + noise burst + metal partials; volume scales with `wall_hit` strength, random pitch |
+| UI | `ui_click.wav`, `ui_confirm.wav` | menu navigation / start |
+| Countdown / lap / finish | `countdown_beep.wav`, `countdown_go.wav`, `lap_chime.wav`, `finish_fanfare.wav` | one beep per start light, GO chord, lap two-tone chime, arpeggio + held chord + bell shimmer |
+
+`scripts/audio.gd` creates buses **Music, Engine, Tires, Ambience, SFX** (nominal offsets under Master), six dedicated looping `AudioStreamPlayer`s and an 8-player pooled one-shot SFX set. Master volume (8 segments) and mute persist in `user://racer3d_settings.cfg` (`[audio] master/muted`). Hooks: `main.gd` countdown lights → beep, GO → go, `lap_completed` → lap chime, `race_finished` → fanfare, `wall_hit` → collision; the UI widgets, `M`, `-`/`=` and mouse/touch all drive the same director. The audio loop was verified headless via `scripts/test_audio.gd` (streams/buses/playing state, mute/volume persistence, bus dB, dynamic engine/music levels, all one-shots).
+
+**Web autoplay unlock:** browsers start `AudioContext` suspended until a user gesture. `export_presets.cfg` → `html/head_include` injects a small before-load script that keeps every `AudioContext` created and resumes it synchronously on the first `pointerdown/touchstart/touchend/mousedown/click/keydown`; `audio.gd` additionally calls that hook and waits ~0.12 s before starting the loops. Before any tap the loops stay silent (`browser autoplay guard active`), after the first tap `[audio] unlocked` is logged and the browser context moves `suspended → running` (asserted in the mobile Chrome smoke test).
+
+## Mobile, touch & responsive UI
+
+- **Detection:** AUTO mode uses `(pointer: coarse)` or a mobile UA with touch points on Web, `OS.has_feature("mobile")`, or `DisplayServer.is_touchscreen_available()`; desktop Chrome on touch laptops is *not* treated as touch unless the primary pointer is coarse. The first real screen touch also flips AUTO to ON; `T` cycles AUTO/ON/OFF (persisted). `--touch` / `--no-touch` and `?touch=on|off|auto` override for testing.
+- **Touch pads:** `ui.gd` tracks multi-touch by `InputEventScreenTouch` index (not just the emulated mouse stream) and drives `main.touch_throttle/brake/steer/handbrake`, merged with the keyboard in `_physics_process`. Pads/wiggle values are sized in logical pixels ≥ 80–116 px; utility buttons are separate hit targets. Mouse fallback ignores Godot's `device == -1` emulated-mouse events (which arrive *before* the touch event) so touches never get stuck.
+- **Responsive layout:** `main.gd` listens for viewport size changes and switches `Window.content_scale_size` between **1280×720** (landscape) and **720×1280** (portrait) with stretch `canvas_items` + `expand`, so text stays the same CSS size in both orientations. HUD anchors itself to actual safe insets and turns into a compact scaled layout on narrow widths (`W/900` scale), lifting the instrument cluster and status tags above the touch pedals; the menu becomes full-width and vertically centred in portrait; results use a dedicated stacked layout with large bottom action rows; wide/touch results use a 3-button horizontal action bar. Help overlay adapts to a single-column compact layout in portrait.
+- **Safe area / DPI:** `ui.gd` reads `DisplayServer.get_display_safe_area()` relative to the window size and pads all edges (menu, HUD, results, widgets); `allow_hidpi=true` and Web canvas DPR scaling are enabled; project orientation is `sensor` (6) so landscape and portrait are both allowed. (On Web without `viewport-fit=cover` the browser's own layout viewport already avoids notches; the default shell keeps that safe behaviour.)
+- **Touch verification:** `scripts/test_mobile.gd` runs headless with injected `InputEventScreenTouch` + real mouse events: throttle drives the car (18 km/h after 55 physics frames), multi-touch GAS+LEFT/right works, brake/drift/auto/cam/menu buttons work, axes reset on release, touch layout fits both landscape 1280×720 and portrait 720×1558 viewports, and all quality tiers apply. Windowed low-quality touch screenshots for 844×390 and 390×844 are archived in `docs/checks_mobile/touch_landscape/` and `touch_portrait/` (layouts, screenshots, logs).
+
+### Web PWA
+
+The Web export preset enables PWA support: manifest + icons (`assets/icons/icon-{144,180,512}.png` generated from `icon.svg`), standalone display, any orientation, offline page and a service worker (`index.service.worker.js`), mobile texture compression (`vram_texture_compression/for_mobile=true`, `import_etc2_astc=true`) alongside desktop compression, and `?quality=low|medium|high|auto` URL overrides. The headless-Chrome mobile run asserts manifest + service-worker presence, `dpr=2`, a 844×390 CSS viewport and 0 JS errors / 0 failed requests. PWA install/offline-cache updates were not manually exercised on a physical device.
+
+## Graphics quality presets
+
+Press `G`, click **GFX** in the menu, or use `--quality=auto|high|medium|low` / `?quality=low`; the preference persists in `[display] quality` of `user://racer3d_settings.cfg`. AUTO resolves to: native desktop → HIGH, Web without coarse pointer → MEDIUM, mobile/touch Web or native mobile → LOW.
+
+| Preset | Sun shadows | Shadow atlas | MSAA | SSAO | Glow | 3D resolution scale | Far forest | Near tree shadows |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **HIGH** | on, 4 splits, 260 m, blur 1.2 | 4096² | 4× | on | on | 1.00 | visible, range 760 m | on |
+| **MEDIUM** | on, 2 splits, 165 m, blur 1.6 | 2048² | 2× | off | on | 0.84 | visible, range 460 m | on |
+| **LOW** | off | 1024² | off | off | off | 0.68 | hidden | off |
+
+Near-tree chunks are distance-culled at 520 / 300 / 165 m for HIGH / MEDIUM / LOW. Switch state is logged as `[quality] active=... shadows=... atlas=... msaa=... 3d_scale=... far_trees=...`; `test_mobile.gd` asserts every tier.
+
+## Screenshots (actual game, 1280×720, Godot 4.8 Forward+ — refreshed on Windows 11 D3D11)
 
 The 9 shots are produced automatically by one windowed run:
 
@@ -187,10 +247,16 @@ racer3d/
 ├── scripts/
 │   ├── main.gd                 state machine (menu/countdown/racing/finished), asset loading,
 │   │                           environment/sun/sky, cameras, car visuals, input, shots mode
-│   ├── ui.gd                   fully custom-drawn UI (menu, how-to-play, HUD, minimap,
-│   │                           countdown lights, GO, results)
+│   ├── ui.gd                   fully custom-drawn responsive UI (menu, how-to-play, HUD, minimap,
+│   │                           countdown lights, GO, results, audio/GFX/TOUCH widgets, touch pads,
+│   │                           safe-area insets)
+│   ├── audio.gd                audio director: buses, 6 loops + pooled SFX, telemetry mix, Web unlock
+│   ├── trees.gd                chunked MultiMesh forest scatter + PBR/leaf-atlas materials + quality
 │   ├── test_race.gd            headless 3-lap autopilot race test
 │   ├── test_controls.gd        headless manual physics test (throttle/steer/handbrake/brake/wall)
+│   ├── test_audio.gd           headless audio director test (streams/buses/mute/volume/mix/triggers)
+│   ├── test_mobile.gd          headless mobile test (multi-touch injection, mouse fallback, quality tiers,
+│   │                           portrait/landscape content scale, safe-area/layout bounds)
 │   ├── race_native_gd.gd       GDScript port of the Rust RaceNative (used by the Web build)
 │   ├── track_data.gd           generated centreline for the GDScript fallback (same source)
 │   ├── build_assets.sh         regenerate textures, GLBs, .blend and renders with Blender
@@ -210,19 +276,26 @@ racer3d/
 │   ├── gen_textures.py         procedural seamless PBR textures -> assets/textures/
 │   ├── text_render.py          Crisp text decals (tyre sidewalls) via Blender/EEVEE
 │   ├── build_car.py            procedural GT3 car -> car.blend + assets/models/car.glb
-│   ├── build_track.py          procedural circuit + pit/grandstand/gantry/barriers/trees/... -> track.blend + assets/models/track.glb
+│   ├── build_track.py          procedural circuit + pit/grandstand/gantry/barriers/hills -> track.blend + track.glb (no baked trees)
+│   ├── build_trees.py          8 procedural tree/shrub prototypes + leaf cards -> trees.blend + assets/models/trees.glb
 │   ├── render_car.py / render_track.py   EEVEE beauty renders -> renders/
-│   └── car.blend, track.blend  saved Blender 5.3.1 sources (materials, cameras, lights)
+│   └── car.blend, track.blend, trees.blend  saved Blender 5.3.1 sources (materials, cameras, lights)
 ├── assets/
-│   ├── models/car.glb, track.glb
-│   ├── textures/               generated PBR maps (albedo/normal/roughness), decals
+│   ├── models/car.glb, track.glb, trees.glb
+│   ├── textures/               generated PBR maps (albedo/normal/roughness), decals + bark/birch/foliage_core/leaf_atlas
+│   ├── audio/                  13 synthesized WAVs (loops, SFX, music) + .import files
+│   ├── icons/                  PWA icons 144/180/512 generated from icon.svg
 │   └── fonts/                  DINCondensedBold.ttf, DINAlternateBold.ttf, AndaleMono.ttf
 ├── tools/gen_track_data.py     track_def.py -> rust/src/track_data.rs + scripts/track_data.gd
+├── tools/gen_tree_textures.py  numpy PNG generator -> bark*, foliage_core, leaf_atlas
+├── tools/gen_audio.py          pure-Python audio synthesizer -> assets/audio/*.wav
 ├── tools/sync_version.py       VERSION -> project.godot + export_presets.cfg (--set / --version / --check)
-├── tools/web_smoke.mjs         headless-Chrome CDP end-to-end test of the exported Web build
+├── tools/web_smoke.mjs         headless-Chrome CDP desktop end-to-end test of the exported Web build
+├── tools/web_mobile_smoke.mjs  headless-Chrome mobile emulation + real CDP touch test (PWA/audio/touch)
 ├── renders/                    EEVEE beauty renders (car, track)
 ├── screenshots/                actual gameplay screenshots (9)
-├── docs/                       REPORT.md + captured verification logs + web_checks/ (browser run)
+├── docs/                       REPORT.md + captured verification logs + checks_tests/, checks_audio/,
+│                               checks_mobile/, checks_web_desktop/, checks_web_mobile/ (browser runs)
 └── LICENSE (MIT)
 ```
 
@@ -243,7 +316,7 @@ Procedural GT3-style race car built in `blender/build_car.py` (saved as `blender
 Built in `blender/build_track.py` from `blender/track_def.py` (closed centreline 584.79 m, half width 6.5 m, barrier offset 8.35 m, 8 corners; saved as `blender/track.blend`):
 
 - crowned asphalt ribbon with white edge lines, procedural asphalt albedo/normal/roughness, cracks and patch seams, a rubbered-in racing line and braking skid decals, chequered start/finish strip and grid boxes,
-- red/white kerbs on the main corners, grass run-off, ~65 trees, distant hills, large ground plane,
+- red/white kerbs on the main corners, grass run-off, distant hills, large ground plane; trees are no longer baked here — `blender/build_trees.py` exports 8 prototypes to `assets/models/trees.glb` and `scripts/trees.gd` scatters 227 near + 190 far trees/bushes as chunked MultiMeshes (detailed bark, branch geometry, leaf-atlas cards, per-instance tint/scale/rotation, quality-aware),
 - Armco barriers with posts on both sides, outside tyre walls (stacked textured tyres) at the major corners,
 - start/finish gantry: truss, signage, five start-light pods (lit red during countdown from GDScript),
 - pit lane entry/exit, concrete pit wall with sponsor boards, pit building with canopy, garage doors, glazing and timing tower with LED board, grandstand with stepped terrace, seats, spectators, roof, columns and catch fence,
@@ -252,6 +325,8 @@ Built in `blender/build_track.py` from `blender/track_def.py` (closed centreline
 ### Procedural textures (`blender/gen_textures.py` → `assets/textures/`)
 
 Tileable/decals: `asphalt_{albedo,normal,rough}`, `grass_{albedo,normal}`, `carbon_{albedo,normal,rough}`, `tire_tread_{albedo,normal,rough}`, `tire_sidewall_{albedo,normal}`, `curb_{albedo,normal}`, `checker_albedo`, `concrete_{albedo,normal,rough}`, `rubber_decal` (RGBA). Text decals are rendered through Blender (EEVEE) with bundled DIN fonts.
+
+Tree set (`tools/gen_tree_textures.py`, numpy): `bark_{albedo,normal,rough}` (512×1024 tiling ridges/fissures with moss & lichen), `bark_birch_{albedo,normal}`, `foliage_core.png` (dense canopy mottle), `leaf_atlas.png` (1024² RGBA, 4×4 cells: 8 broadleaf sprigs, 4 conifer needle sprays, 4 shrub clusters) — assigned in `scripts/trees.gd` by prototype material name.
 
 ---
 
@@ -288,7 +363,7 @@ cd rust && cargo build --release
 
 ## Verification (all logs in `docs/`)
 
-Environment used: macOS arm64, Godot `4.8.stable.official.6b1d9928d`, Blender `5.3.1`, rustc/cargo `1.99.1`, godot-rust `0.5.6`.
+Original verification environment: macOS arm64, Godot `4.8.stable.official.6b1d9928d`, Blender `5.3.1`, rustc/cargo `1.99.1`, godot-rust `0.5.6`. The tree/audio/mobile update rows below were verified on **Windows 11 x64** with Godot `4.8.stable.official.6b1d9928d`, Blender `5.3.1`, rustc/cargo `1.100.1` (MSVC), Chrome `159.0.8154.59`; Web export templates `4.8.stable` (web_* only) installed locally.
 
 | Check | Command | Result | Log |
 | --- | --- | --- | --- |
@@ -305,6 +380,13 @@ Environment used: macOS arm64, Godot `4.8.stable.official.6b1d9928d`, Blender `5
 | CI-built macOS `.dmg` tested locally | mount + `codesign --verify --deep --strict` + `lipo -info` + headless smoke + windowed `--shots` run | hash/size match artifact (103,630,679 B); universal dylib (`x86_64 arm64`); ad-hoc signature valid; plist 0.1.0; headless smoke reaches `race_started`; windowed run: 9 shots, `DONE total=84.075 best=27.808 wall_hits=0` | `docs/desktop_macos_dmg/` |
 | GitHub Release v0.1.0 | push tag `v0.1.0` (on `bb2ad95`) → desktop.yml tag run [50637941085](https://github.com/suj1e/racer3d/actions/runs/50637941085) → `gh release view v0.1.0` | **success** (meta 8 s, Linux 121 s, Windows 177 s, macOS 516 s, release 22 s); published 2026-12-20T14:41:47Z, not draft/prerelease, 4 assets at [Releases/tag/v0.1.0](https://github.com/suj1e/racer3d/releases/tag/v0.1.0): 3 installers (sizes/hashes above) + `SHA256SUMS.txt`; release DMG downloaded from the public URL, `shasum -c` OK, mounted and smoke-tested locally | `docs/desktop_installers.txt` |
 | DNS / TLS | `dig` A/AAAA/NS/www, `openssl s_client`, `curl -I` | A = 185.199.108–111.153; AAAA = 2606:50c0:800{0,1,2,3}::153; www CNAME → suj1e.github.io; cert `CN=racer3d.fun` (Let's Encrypt, SAN +www, until 2027-03-20); http & www 301 → https; `https_enforced=true` | `docs/dns_status.txt` |
+| Trees rebuild + forest scatter (Windows 11) | `blender -b --python blender/build_track.py`; `python tools/gen_tree_textures.py`; `blender -b --python blender/build_trees.py`; windowed `--shots=screenshots` | track.glb re-exported without trees (247,220 verts / 222,470 polys, 38 mats); trees.glb 1.12 MB, 8 prototypes, 29,576 proto tris; `[trees] built: near=227 far=190 chunks=147` in ~0.2 s; 9 fresh 1280×720 screenshots + `DONE total=84.075 best=27.808 wall_hits=0`; 0 errors/warnings | `screenshots/`, `docs/screenshots_run.log` |
+| Audio director (Windows 11, Godot 4.8) | `Godot --headless --path . --script scripts/test_audio.gd` | **ok=true** — 6 loop + 7 SFX streams, 5 buses, all loops playing; master 0.5 → −6.02 dB, mute + persistence, beep/collision/lap/finish triggers, engine −17.5 dB idle → −5.5 dB racing, pitch 0.58 → 2.12, music −6.4 → −11.7 dB ducking, finish fade −17.4 dB | `docs/checks_audio/test_audio.txt` |
+| Mobile / touch / quality (Windows 11, headless) | `Godot --headless --path . --script scripts/test_mobile.gd` | **ok=true** — LOW hides far trees/shadow/MSAA/SSAO/glow and sets 3D scale 0.68; injected touch GAS `throttle_applied=1.00`, 18.0 km/h after 55 physics steps; multi-touch GAS+LEFT/RIGHT, brake, DRIFT handbrake, auto/cam/menu buttons; mouse fallback; HIGH/MEDIUM/LOW apply correctly; content scale 1280×720 ↔ 720×1280; UI 1280×720 ↔ 720×1558; touch layouts in bounds in both orientations | `docs/checks_mobile/test_mobile.txt` |
+| Touch UI screenshots (Windows 11, native Rust, LOW) | windowed `--resolution 844x390 -- --touch --quality=low --shots=...` and `390x844` | landscape: `[display] touch_active=true`, `[display] content_scale_size` stays 1280×720, 9 shots, `DONE total=84.075 best=27.808`; portrait: `content_scale_size=(720, 1280) window=(390, 844)`, 9 shots, same `DONE`; 4 representative PNGs each archived | `docs/checks_mobile/touch_landscape/`, `docs/checks_mobile/touch_portrait/` |
+| Existing physics/race tests on Windows 11 (native Rust + GDScript fallback) | `Godot --headless --path . --script scripts/test_controls.gd [-- --gd]`; `test_race.gd [-- --gd]` | **ok=true** for all four — native `RaceNative ready | gdext 0.5.6 (API 4.7)`; controls 133.4 km/h, handbrake 3.33 vs 1.52 m/s, barrier 14.3 m/s → 73.2 → 90.4 km/h; race 84.075 s, best 27.808 s, 10,244 steps, 0 wall hits, lap times 28.458/27.808/27.808; GDScript parity identical | `docs/checks_tests/` |
+| Web build smoke on final export (desktop Chrome 159, headless + CDP) | `node tools/web_smoke.mjs http://127.0.0.1:8123/ docs/checks_web_desktop` | **ok: true**, 0 errors, 0 failed requests; AUTO:MED (no touch: pointer_coarse=false, maxTouch=10 ignored), audio locked before gesture → `[audio] unlocked` after click, manual W 142.0 km/h, autopilot 3 laps 83.517 s (best 27.808, 0 wall hits), hood cam, results, `R` restart; 7 screenshots | `docs/checks_web_desktop/` |
+| **Mobile Web** smoke (844×390 CSS, DPR 2, mobile UA, CDP multi-touch, no autoplay flag) | `node tools/web_mobile_smoke.mjs http://127.0.0.1:8123/ docs/checks_web_mobile` | **ok: true**, 0 errors, 0 failed requests; `touch_detected=true touch_active=true`, AUTO:LOW (`shadows=false msaa=0 3d_scale=0.68 far_trees=false`); PWA manifest + service worker registered; audio guard blocks before touch, first tap unlocks **AudioContext suspended → running**, mute/unmute widgets (`mute=true/false`); touch START RACE → countdown → GAS + LEFT multi-touch drive 54.3 km/h telemetry → AUTO button autopilot → 3 laps 89.025 s (wall_hits=1) → results → touch BACK TO MENU; 9 screenshots | `docs/checks_web_mobile/` |
 
 Screenshot-run timeline confirming correct order now: `[main] GO` → 02 screenshot (0 km/h, N, lap 0) → `START/FINISH crossed at speed 50.6 km/h -> lap 1/3 timing started` → later shots.
 
@@ -313,34 +395,39 @@ Screenshot-run timeline confirming correct order now: `[main] GO` → 02 screens
 ## Rebuilding everything from source
 
 ```bash
-# assets + textures + renders (Blender 5.3; ~2-3 min)
-./scripts/build_assets.sh              # or --no-renders
-# native library (Rust 1.99)
-(cd rust && cargo build --release)
+# assets + tree textures + tree GLB + audio + renders (Blender 5.3; ~1 min + renders)
+./scripts/build_assets.sh              # or --no-renders; PYTHON needs numpy for gen_tree_textures.py
+# native library (Rust; MSVC on Windows / clang on macOS)
+(cd rust && cargo build --release)     # use `cargo build` for the editor binary's debug feature
 # Godot import + play
 /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import
 ./run.sh
 ```
 
-The first asset import and the `.glb` extraction steps create `.godot/` and `assets/models/*_{albedo,normal,rough,decal}.png`; both are git-ignored and regenerated automatically.
+The first asset import and the `.glb` extraction steps create `.godot/` and `assets/models/*_{albedo,normal,rough,decal}.png`; both are git-ignored and regenerated automatically. `scripts/build_assets.sh` now also runs `tools/gen_tree_textures.py`, `blender/build_trees.py` and `tools/gen_audio.py` (see `scripts/build_assets.sh --no-renders`). `blender/build_car.py` / `build_track.py` prefer the bundled DIN fonts (`assets/fonts/`) so circuit/car GLBs also rebuild on Windows/Linux; `blender/gen_textures.py` still uses system DIN fonts for tyre-sidewall decals (existing generated textures are committed, so no Blender is needed just to play or re-import).
 
-`blender/gen_textures.py` renders decal text through Blender's Python using system fonts (DIN Condensed / DIN Alternate, macOS). The generated textures and the UI fonts are bundled, so neither playing the game nor re-importing it needs Blender or those fonts.
+For headless verification on any platform:
+
+```bash
+GODOT=/path/to/Godot ./scripts/verify.sh            # native physics/race + audio + mobile tests
+GODOT=/path/to/Godot ./scripts/verify.sh --with-gd  # also GDScript fallback parity
+```
 
 ---
 
 ## Known limitations / honest notes
 
 - **Single-car time attack.** There are no AI opponents or race positions; "3 laps, best lap, total time" is the competition. The autopilot is a competent demo driver, not a tuned racing AI.
-- **No audio.** No engine/sound effects or music are implemented.
+- **Audio is procedurally synthesized.** `tools/gen_audio.py` generates all loops/SFX/music as 16-bit WAV (no recorded samples, no OGG compression); it is tuned by levels/logic tests and bus peak measurements, not by a studio listening pass. Web audio needs one user gesture (any tap/key) before it unlocks, per browser autoplay policy.
 - **Physics is a flat 2D vehicle model** (longitudinal/lateral/yaw on the track plane) with a fixed 120 Hz step; it does not simulate suspension travel, weight transfer visuals, jumps or 3D roll/pitch of the body. Kerbs/grass and barriers are the only surface/track interactions.
 - **gdext API level 4.7 on Godot 4.8.** Loads and runs fine (logs confirm), but it is not a native 4.8 binding since none exists upstream yet.
-- **macOS-only verification.** Built and tested on macOS arm64; Windows/Linux paths are listed in the `.gdextension` but untested.
-- **Blender renders are EEVEE** (with ray-traced reflections enabled), sun + custom sky gradient; no HDRI/Cycles final renders. Environments (hills, trees, grandstand spectators) are deliberately stylised and lower-detail than the hero car.
+- **Platform verification.** The original baseline was tested on macOS arm64; this update was verified on Windows 11 x64 (native Rust gdext debug/release builds, GDScript fallback, windowed D3D11/Forward+ runs and headless-Chrome Web exports). macOS/Linux desktop packages and **physical phones/tablets were not re-tested** — mobile Web was exercised through Chrome mobile emulation with real CDP touch events, windowed 844×390/390×844 runs and injected multi-touch; safe-area insets were structurally verified but no notched device was available. PWA install/offline update and real-device audio output/quality are likewise unverified.
+- **Blender renders are EEVEE** (with ray-traced reflections enabled), sun + custom sky gradient; no HDRI/Cycles final renders. Hills, grandstand spectators and barrier hardware remain stylised; the **trees** are now detailed procedural prototypes (bark PBR + leaf-atlas cards + branch geometry) but are static (no wind animation) and instanced without per-tree collision.
 - **UI fonts** are macOS system fonts (DIN family + Andale Mono) bundled into `assets/fonts/`; they are not redistributable for commercial use — fine for this prototype, replace them for distribution.
 - Screenshot run was done windowed on a real Metal device; the headless test compares simulated numbers, not pixels.
 - **Desktop packages are unsigned / unnotarized** (no Apple Developer ID, no Windows code-signing cert): macOS requires right-click → Open or clearing the quarantine attribute on first launch; Windows SmartScreen may prompt. Linux AppImage may need `--appimage-extract-and-run` where FUSE/AppArmor blocks it. Nothing guarantees Gatekeeper/SmartScreen silence.
 - **Desktop verification limits:** macOS was fully tested locally (mounted CI DMG, windowed 3-lap run + headless smoke) on Apple Silicon; the `x86_64` slice of the universal build is compiled and lipo'd but not run on Intel hardware here. Windows and Linux were validated in CI only (headless smoke of the exported app, installer install/uninstall, AppImage extract+smoke) — **no interactive GUI session** was exercised on those runners. Linux AppImage assumes a Vulkan/GL 3.3 capable driver for Forward+; VMs/remote desktops without it may need `--rendering-driver opengl3` (untested). macOS app is 181 MB unpacked / DMG 99 MB; Windows installer 59 MB; AppImage 63 MB.
-- **Web build** uses the GDScript fallback under the Compatibility (WebGL2) renderer: no SSAO / screen-space AA (not available there), softer shadows and slightly flatter clearcoat than the desktop Forward+ build; same gameplay, physics numbers and UI. It downloads ~70 MB on first load. The desktop build is unchanged (Rust gdext, Forward+). Custom-domain TLS cannot be issued until `racer3d.fun` DNS points at GitHub Pages.
+- **Web build** uses the GDScript fallback under the Compatibility (WebGL2) renderer: no SSAO / screen-space AA (not available there); shadows/glow exist on HIGH/MEDIUM and are off on LOW (mobile/touch AUTO default), with MSAA and 3D resolution scale applied per preset; same gameplay, physics numbers and UI. Final export is ~74 MB (`index.pck` ~44.7 MB + `index.wasm` ~32 MB), plus 9.6 MB PWA/worklet assets; audio is ~3.5 MB of the PCK. The desktop build still uses Rust gdext + Forward+ whenever the native library is present (this update did not change the Rust crate). Pages workflow (`pages.yml`) remains the deploy path; pushing a feature branch does not deploy.
 
 ## License
 
