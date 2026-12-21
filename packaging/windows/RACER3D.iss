@@ -1,9 +1,9 @@
 ; Inno Setup script for the RACER3D Windows installer.
 ; Built by .github/workflows/desktop.yml:
-;   ISCC.exe /DMyAppVersion=0.1.0 /DSourceDir=<abs build\windows> /DOutputDir=<abs dist> RACER3D.iss
+;   ISCC.exe /DMyAppVersion=0.1.1 /DSourceDir=<abs build\windows> /DOutputDir=<abs dist> RACER3D.iss
 
 #ifndef MyAppVersion
-  #define MyAppVersion "0.1.0"
+  #define MyAppVersion "0.1.1"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\..\build\windows"

@@ -10,8 +10,10 @@ You drive a yellow GT3-style car for **3 laps** of the **584.8 m, 8-turn RACER3D
 
 **▶ Play in the browser: https://racer3d.fun** (GitHub Pages, custom domain, HTTPS enforced). `http://` and `www.` redirect to it, and https://suj1e.github.io/racer3d/ redirects to the custom domain. The Web build runs entirely in WebGL2 and uses a GDScript port of the native simulation — see [Web version](#web-version-github-pages).
 
-**⬇ Desktop installers — v0.1.0:** [GitHub Releases](https://github.com/suj1e/racer3d/releases/tag/v0.1.0) ·
+**⬇ Desktop installers — v0.1.1:** [GitHub Releases](https://github.com/suj1e/racer3d/releases/tag/v0.1.1) ·
 macOS universal `.dmg` · Windows x64 setup `.exe` · Linux x86_64 `.AppImage` — see [Desktop installers](#desktop-installers-macos--windows--linux) and [Versioning & releases](#versioning--releases-01x).
+
+See **[CHANGELOG.md](CHANGELOG.md)** for release highlights (0.1.1 adds the procedural forest, synthesized audio, touch/mobile UI, quality presets and Web PWA).
 
 ![RACER3D hero render](renders/car_hero_front.png)
 
@@ -40,24 +42,24 @@ cd rust && cargo build --release && cd ..                                       
 
 ### Desktop installers (macOS / Windows / Linux)
 
-The latest tagged release is **[v0.1.0](https://github.com/suj1e/racer3d/releases/tag/v0.1.0)**, built by `.github/workflows/desktop.yml` on the three native GitHub runners (Rust gdext compiled per platform, Godot 4.8 desktop export):
+The latest tagged release is **[v0.1.1](https://github.com/suj1e/racer3d/releases/tag/v0.1.1)**, built by `.github/workflows/desktop.yml` on the three native GitHub runners (Rust gdext compiled per platform, Godot 4.8 desktop export):
 
 | Platform | Installer asset | Size | SHA-256 |
 | --- | --- | --- | --- |
-| macOS 11+ (universal: Apple Silicon + Intel) | [`RACER3D-0.1.0-macos-universal.dmg`](https://github.com/suj1e/racer3d/releases/download/v0.1.0/RACER3D-0.1.0-macos-universal.dmg) | 103,628,626 B (99 MB) | `11d401a3fe68ebefb981878c8446af1264543d96794bf36ab045908edf72371e` |
-| Windows 10/11 x64 | [`RACER3D-0.1.0-windows-x64-setup.exe`](https://github.com/suj1e/racer3d/releases/download/v0.1.0/RACER3D-0.1.0-windows-x64-setup.exe) | 62,360,860 B (59 MB) | `7df7811abda69fad5c65319bb64af2d5a9b74bd50d1e510bbe0ce3a250de0606` |
-| Linux x86_64 | [`RACER3D-0.1.0-linux-x86_64.AppImage`](https://github.com/suj1e/racer3d/releases/download/v0.1.0/RACER3D-0.1.0-linux-x86_64.AppImage) | 66,009,592 B (63 MB) | `5b35e6eb18c40dd0186b6ec6e163296513a5ab4c80c8b5a88cdf09d4e1dfc382` |
+| macOS 11+ (universal: Apple Silicon + Intel) | [`RACER3D-0.1.1-macos-universal.dmg`](https://github.com/suj1e/racer3d/releases/download/v0.1.1/RACER3D-0.1.1-macos-universal.dmg) | see `SHA256SUMS.txt` | see `SHA256SUMS.txt` |
+| Windows 10/11 x64 | [`RACER3D-0.1.1-windows-x64-setup.exe`](https://github.com/suj1e/racer3d/releases/download/v0.1.1/RACER3D-0.1.1-windows-x64-setup.exe) | see `SHA256SUMS.txt` | see `SHA256SUMS.txt` |
+| Linux x86_64 | [`RACER3D-0.1.1-linux-x86_64.AppImage`](https://github.com/suj1e/racer3d/releases/download/v0.1.1/RACER3D-0.1.1-linux-x86_64.AppImage) | see `SHA256SUMS.txt` | see `SHA256SUMS.txt` |
 
-All three assets plus `SHA256SUMS.txt` are attached to the GitHub Release (hashes/sizes above are the **release** assets; the dispatch test-build artifacts of run 50636115159 differ byte-wise — timestamps / ad-hoc signature / PE metadata — while producing the same app). Every package contains the **Rust native library** (`libracer3d_native.dylib` / `racer3d_native.dll` / `libracer3d_native.so`) and `.gdextension`, the Godot 4.8 export (Forward+), the Godot assets/fonts and `LICENSE`; renders, screenshots, Blender sources and docs are excluded (`.gdignore`).
+All three assets plus `SHA256SUMS.txt` are attached to the GitHub Release (exact sizes/hashes are recorded in `SHA256SUMS.txt`, `docs/REPORT.md` and `docs/checks_release/`). Every package contains the **Rust native library** (`libracer3d_native.dylib` / `racer3d_native.dll` / `libracer3d_native.so`) and `.gdextension`, the Godot 4.8 export (Forward+), the Godot assets/fonts and `LICENSE`; renders, screenshots, Blender sources and docs are excluded (`.gdignore`).
 
 **macOS** — open the DMG and drag **RACER3D** onto *Applications*. The app is **ad-hoc signed, not notarized** (no Apple Developer ID for this prototype): on first launch right-click → **Open**, or `xattr -dr com.apple.quarantine /Applications/RACER3D.app`. It is a universal binary (`arm64` + `x86_64`), including a universal Rust dylib (`lipo`).
 
-**Windows** — run `RACER3D-0.1.0-windows-x64-setup.exe` (Inno Setup, per-user install under `%LOCALAPPDATA%\Programs\RACER3D`, Start-menu shortcut, optional desktop shortcut, uninstaller; no admin rights required). Unsigned: if SmartScreen appears choose **More info → Run anyway**.
+**Windows** — run `RACER3D-0.1.1-windows-x64-setup.exe` (Inno Setup, per-user install under `%LOCALAPPDATA%\Programs\RACER3D`, Start-menu shortcut, optional desktop shortcut, uninstaller; no admin rights required). Unsigned: if SmartScreen appears choose **More info → Run anyway**.
 
-**Linux** — `chmod +x RACER3D-0.1.0-linux-x86_64.AppImage && ./RACER3D-0.1.0-linux-x86_64.AppImage`. If FUSE is unavailable (or on Ubuntu 24.04 AppArmor restrictions) use `./RACER3D-0.1.0-linux-x86_64.AppImage --appimage-extract-and-run`; the desktop entry/icon are bundled.
+**Linux** — `chmod +x RACER3D-0.1.1-linux-x86_64.AppImage && ./RACER3D-0.1.1-linux-x86_64.AppImage`. If FUSE is unavailable (or on Ubuntu 24.04 AppArmor restrictions) use `./RACER3D-0.1.1-linux-x86_64.AppImage --appimage-extract-and-run`; the desktop entry/icon are bundled.
 
 **What the pipeline verifies (run [50636115159](https://github.com/suj1e/racer3d/actions/runs/50636115159), all jobs green):**
-`meta` resolves the version from `VERSION`; each platform job restores caches (Godot templates, Rust `target`), builds the gdext library (`cargo build --release --locked`; macOS builds `aarch64-apple-darwin` + `x86_64-apple-darwin` and `lipo`s them), imports, exports with the matching preset, **runs the exported app headless** and greps for `[racer3d-native] RaceNative ready | gdext 0.5.6`, `[main] GO`, `START/FINISH crossed`, `signal race_started` (proving the native Rust library is found and the race loop starts), prints SHA-256 and uploads artifacts (`RACER3D-<ver>-{macos,windows,linux}`). macOS additionally checks `CFBundleShortVersionString == VERSION`, ad-hoc codesigns and mounts the finished DMG (checking the app + `/Applications` symlink). Windows additionally checks `FileVersion == 0.1.0.0`, silently installs the Inno Setup package, reruns the same headless smoke from the *installed* files and uninstalls. Linux extracts the finished AppImage (`--appimage-extract`) and runs the smoke through the extracted `AppRun`. The `release` job downloads all three artifacts, writes `SHA256SUMS.txt` and creates/updates the GitHub Release (only for tag pushes, or `workflow_dispatch` with `make_release=true`).
+`meta` resolves the version from `VERSION`; each platform job restores caches (Godot templates, Rust `target`), builds the gdext library (`cargo build --release --locked`; macOS builds `aarch64-apple-darwin` + `x86_64-apple-darwin` and `lipo`s them), imports, exports with the matching preset, **runs the exported app headless** and greps for `[racer3d-native] RaceNative ready | gdext 0.5.6`, `[main] GO`, `START/FINISH crossed`, `signal race_started` (proving the native Rust library is found and the race loop starts), prints SHA-256 and uploads artifacts (`RACER3D-<ver>-{macos,windows,linux}`). macOS additionally checks `CFBundleShortVersionString == VERSION`, ad-hoc codesigns and mounts the finished DMG (checking the app + `/Applications` symlink). Windows additionally checks `FileVersion == 0.1.1.0`, silently installs the Inno Setup package, reruns the same headless smoke from the *installed* files and uninstalls. Linux extracts the finished AppImage (`--appimage-extract`) and runs the smoke through the extracted `AppRun`. The `release` job downloads all three artifacts, writes `SHA256SUMS.txt` and creates/updates the GitHub Release (only for tag pushes, or `workflow_dispatch` with `make_release=true`).
 
 **Local check of the CI-built macOS DMG:** the dispatch-run artifact was downloaded, its `shasum` matched, mounted read-only (Applications symlink present), `codesign --verify --deep --strict` valid (`Identifier=fun.racer3d.game`, signature=adhoc), dylib is a `x86_64 arm64` fat binary, `CFBundleShortVersionString=0.1.0`, headless smoke from the mounted image loaded `RaceNative` (`gdext 0.5.6`) and crossed the start line, and a full **windowed 3-lap autopilot run** (`--resolution 1280x720 -- --shots=...`) finished with 9 screenshots, `DONE total=84.075 best=27.808 wall_hits=0` (Metal 4.0 Forward+ on Apple M1 Max). The published **release** DMG was downloaded again from the release URL, verified against the release `SHA256SUMS.txt` (`shasum -c` OK), mounted, ad-hoc signature + universal dylib + headless start-line smoke repeated OK. Evidence: `docs/desktop_macos_dmg/` (screenshots + logs), `docs/desktop_ci_run_50636115159.txt`, `docs/desktop_installers.txt`.
 
@@ -68,7 +70,7 @@ All three assets plus `SHA256SUMS.txt` are attached to the GitHub Release (hashe
 - **Browser runtime:** `RaceNative` (gdext dylib) cannot load in a browser. godot-rust 0.5.6 only offers an experimental `experimental-wasm-nothreads` feature and would need an Emscripten toolchain, so the Web build uses **`scripts/race_native_gd.gd`** — a line-for-line GDScript port of `rust/src/lib.rs` (same engine/brake/grip model, barrier collision, lap timing, autopilot, signals and getters, sharing the generated `scripts/track_data.gd`). `scripts/main.gd` picks Rust whenever `ClassDB.class_exists("RaceNative")` is true (desktop), otherwise the GDScript node. **Desktop still runs the Rust dylib.**
 - **Parity:** `test_controls.gd -- --gd` and `test_race.gd -- --gd` produce identical numbers to the Rust runs (133.4 km/h, handbrake 3.33 vs 1.52 m/s, wall 14.3 m/s → 73.2 → 90.4 km/h; race 84.075 s, best 27.808 s, steps 10,244). In-browser telemetry runs in real time (1 s of sim per 1 s wall clock).
 - **Live verification:** headless Chrome played the deployed https://racer3d.fun end-to-end: menu → click START RACE → countdown → hold `W` 4 s (137.7 km/h manual) → `P` autopilot → `C` hood camera → 3 laps in 83.750 s (best 27.808 s, 0 wall hits) → results → `R` restart, with **0 JS errors / 0 failed requests**. Artifacts: `docs/web_checks_live/` (7 screenshots, `web_console.log`, `web_summary.json`). Same test against a local export: `docs/web_checks/`.
-- **Cost:** first load fetches `index.wasm` (~32 MB) + `index.pck` (~37 MB); no SharedArrayBuffer / COOP-COEP headers required (single-threaded).
+- **Cost:** first load fetches `index.wasm` (~32 MB) + `index.pck` (~40 MB on the live build); no SharedArrayBuffer / COOP-COEP headers required (single-threaded). The 0.1.1 build also ships a PWA manifest, icons and service worker.
 - **Local Web export + browser test:**
 
   ```bash
@@ -91,28 +93,28 @@ All three assets plus `SHA256SUMS.txt` are attached to the GitHub Release (hashe
 
 ### Versioning & releases (`0.1.x`)
 
-Version rule: **`0.1.x`** (currently `0.1.0`, patch increments: `0.1.1`, `0.1.2`, …). Single source of truth: the repo-root **`VERSION`** file (`0.1.0`). `tools/sync_version.py` propagates it to the files Godot reads and the UI displays:
+Version rule: **`0.1.x`** (currently `0.1.1`, patch increments: `0.1.2`, …). Single source of truth: the repo-root **`VERSION`** file (`0.1.1`). `tools/sync_version.py` propagates it to the files Godot reads and the UI displays:
 
 | Place | Key / usage |
 | --- | --- |
-| `VERSION` | authoritative string, `0.1.0` |
-| `project.godot` | `application/config/version="0.1.0"` (synced; also shown in-game) |
-| `export_presets.cfg` | macOS `CFBundleShortVersionString`/`CFBundleVersion`, Windows `FILEVERSION`/`PRODUCTVERSION` (`0.1.0.0`) |
-| UI | menu footer `V0.1.0 / GODOT 4.8 / GODOT-RUST GDEXT 0.5.6 / 120 HZ` and results header `CHEQUERED FLAG / V0.1.0` (read from `application/config/version`) |
+| `VERSION` | authoritative string, `0.1.1` |
+| `project.godot` | `application/config/version="0.1.1"` (synced; also shown in-game) |
+| `export_presets.cfg` | macOS `CFBundleShortVersionString`/`CFBundleVersion` (`0.1.1`), Windows `FILEVERSION`/`PRODUCTVERSION` (`0.1.1.0`) |
+| UI | menu footer `V0.1.1 / GODOT 4.8 / GODOT-RUST GDEXT 0.5.6 / 120 HZ` and results header `CHEQUERED FLAG / V0.1.1` (read from `application/config/version`) |
 | package names / tags | `RACER3D-<ver>-{macos-universal.dmg,windows-x64-setup.exe,linux-x86_64.AppImage}`, tag `v<ver>` |
 
 ```bash
 # 1. bump patch version (writes VERSION + syncs project.godot & export_presets.cfg)
-python3 tools/sync_version.py --set 0.1.1
-# 2. commit, tag, push -> desktop.yml builds 3 installers and publishes Release v0.1.1
-git commit -am "Release v0.1.1"
-git tag v0.1.1
+python3 tools/sync_version.py --set 0.1.2
+# 2. commit, tag, push -> desktop.yml builds 3 installers and publishes Release v0.1.2
+git commit -am "Release v0.1.2"
+git tag v0.1.2
 git push --follow-tags
 ```
 
 Rules enforced by `.github/workflows/desktop.yml`:
 - **Tag push `v0.1.*`** → builds all three packages and creates/updates the GitHub Release for that tag. The tag must equal `VERSION` (`v0.1.1` ↔ `VERSION=0.1.1`); otherwise the `meta` job fails and tells you to run `sync_version.py --set`.
-- **Manual test build** (no release): `gh workflow run desktop.yml -f version=0.1.0 -f make_release=false` — artifacts only, downloadable from the run page. `version` may be any `0.1.x` for build-only tests (syncs the files in the CI workspace only).
+- **Manual test build** (no release): `gh workflow run desktop.yml -f version=0.1.1 -f make_release=false` — artifacts only, downloadable from the run page. `version` may be any `0.1.x` for build-only tests (syncs the files in the CI workspace only).
 - **Manual release**: bump/push `VERSION` first, then `gh workflow run desktop.yml -f make_release=true` (only allowed for the current `VERSION`; creates tag+release at `main` HEAD if needed).
 - `python3 tools/sync_version.py --check` verifies sync (run by CI and safe to use in local checks).
 - Ordinary pushes to `main` do **not** trigger desktop builds; the Web Pages workflow is independent and unchanged.
@@ -263,7 +265,7 @@ racer3d/
 │   └── verify.sh               rebuild Rust + import + run both headless tests (--with-gd adds fallback parity tests)
 ├── export_presets.cfg          Godot export presets: Web (single-thread, GL Compatibility, gdext excluded),
 │                               macOS (universal), Windows Desktop (x64), Linux (x86_64)
-├── VERSION                     single source of the version (0.1.x rule; currently 0.1.0)
+├── VERSION                     single source of the version (0.1.x rule; currently 0.1.1)
 ├── packaging/                  windows/RACER3D.iss (Inno Setup), linux/{AppRun,racer3d.desktop}, README
 ├── CNAME                       racer3d.fun (custom domain for GitHub Pages)
 ├── .github/workflows/pages.yml   CI: Godot 4.8 Web export -> GitHub Pages (Actions)

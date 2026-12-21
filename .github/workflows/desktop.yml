@@ -563,7 +563,19 @@ jobs:
           - Godot **4.8** desktop export, Forward+ renderer, 1280×720, 120 Hz physics.
           - Native vehicle dynamics, barrier collisions, lap/timing logic and autopilot in **Rust** (\`racer3d_native\`, godot-rust/gdext 0.5.6, API 4.7 bindings running on Godot 4.8).
           - Procedurally built Blender 5.3 assets (GT3-style car, 584.8 m circuit with pit, grandstand, gantry and environment).
-          - 3-lap sprint: menu → start lights → GO → timing/lap HUD → results; keyboard controls (W/S/A/D, arrows, Space handbrake, C camera, P autopilot, R restart, Esc menu).
+          - 3-lap sprint: menu → start lights → GO → timing/lap HUD → results.
+
+          ## Highlights in this release
+
+          - **Detailed procedural forest** — 8 tree/shrub prototypes (oaks, maple, birch, pines, cypress, bush) with tapered trunks, root flare, branching limbs, bark PBR textures and crossed leaf-atlas cards, instanced as chunked MultiMeshes (227 near + 190 distant trees/bushes with per-instance scale, rotation and tint).
+          - **Complete audio system** — synthesized engine (RPM/throttle reactive), tyre scrub, off-track rumble, wind, ambience birds, music loop, collision, UI, countdown, lap and finish sounds; Music/Engine/Tires/Ambience/SFX buses; mute + 8-step volume widgets on menu/results/HUD, \`M\` mute and \`-\`/\`=\` volume.
+          - **Touch/mobile UI** — multi-touch steering pad + GAS/BRAKE/DRIFT + AUTO/CAM/MENU on-screen controls, mouse fallback, safe-area insets, responsive portrait/landscape layouts and HUD.
+          - **Graphics quality presets** — AUTO / HIGH / MEDIUM / LOW (\`G\` or menu GFX button) adjusting shadows, shadow atlas, MSAA, SSAO, glow, 3D resolution scale and forest density/shadows.
+          - Keyboard controls: W/S or arrows throttle/brake, A/D or arrows steer, Space handbrake, C camera, P autopilot, R restart, Esc menu, M mute, -/= volume, G graphics, T touch UI, F11 fullscreen.
+
+          ## Browser version
+
+          Play the same ${VER} build at **https://racer3d.fun** (WebGL2 / GDScript fallback with PWA support and touch controls). The Web build automatically uses LOW quality on touch phones and MEDIUM on desktop browsers; \`?quality=high\` or the in-game GFX control overrides it.
 
           ## Verify checksums
 
