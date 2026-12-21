@@ -1,5 +1,10 @@
 ; Engine configuration file.
-; Racer3D — Godot 4.8 + godot-rust (gdext) racing prototype.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
 
 config_version=5
 
@@ -10,9 +15,13 @@ config/description="Racer3D — GT sprint racing prototype. Native vehicle physi
 config/version="0.1.0"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
-config/icon="res://icon.svg"
-boot_splash/show_image=false
 boot_splash/bg_color=Color(0.047, 0.05, 0.056, 1)
+boot_splash/show_image=false
+config/icon="res://icon.svg"
+
+[autoload]
+
+_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]
 
@@ -24,6 +33,10 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/vsync/vsync_mode=1
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_ai/plugin.cfg")
+
 [physics]
 
 common/physics_ticks_per_second=120
@@ -31,11 +44,10 @@ common/max_physics_steps_per_frame=8
 
 [rendering]
 
-renderer/rendering_method.web="gl_compatibility"
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
 anti_aliasing/quality/msaa_3d=2
-anti_aliasing/quality/screen_space_aa=1
-anti_aliasing/quality/screen_space_aa.web=0
 textures/default_filters/anisotropic_filtering_level=3
 lights_and_shadows/directional_shadow/size=4096
-lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
 environment/defaults/default_clear_color=Color(0.45, 0.58, 0.74, 1)
+anti_aliasing/quality/screen_space_aa=1
+anti_aliasing/quality/screen_space_aa.web=0
